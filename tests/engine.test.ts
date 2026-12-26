@@ -1,0 +1,306 @@
+import fs from 'node:fs';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { Engine } from '../src/server/engine';
+import { scoreAnswer } from '../src/server/scoring';
+import type { Quiz } from '../src/shared/types';
+
+const source = fs.readFileSync(new URL('../content/questions.json', import.meta.url), 'utf8');
+let quiz: Quiz, now: number, e: Engine, a: string, b: string;
+const join = (name: string) => e.join({ name, size: 4, joinId: `join-${name}`, photo: null }).id;
+const correct = () => e.question.parts[0].correct;
+const wrong = () => (correct() + 1) % 4;
+const score = (id: string) => e.playerView(e.team(id)).me.score;
+const openFirst = () => { e.next(); e.next(); e.next(); };
+
+beforeEach(() => {
+  quiz = JSON.parse(source); now = 1_000_000;
+  e = new Engine(quiz, undefined, () => now);
+  a = join('Alpha'); b = join('Beta');
+});
+
+describe('scoring', () => {
+  it('gives 500 plus up to 500 for speed', () => {
+    const q = quiz.rounds[0].questions[0], ok = q.parts[0].correct;
+    expect(scoreAnswer(q, [{ option: ok, speed: 1 }]).points).toBe(1000);
+    expect(scoreAnswer(q, [{ option: ok, speed: 0 }]).points).toBe(500);
+    expect(scoreAnswer(q, [{ option: (ok + 1) % 4, speed: 1 }]).points).toBe(0);
+    expect(scoreAnswer(q, undefined).points).toBe(0);
+  });
+  it('gives half the points for one Facesmash name', () => {
+    const q = quiz.rounds.find((x) => x.id === 'facesmash')!.questions[0];
+    expect(scoreAnswer(q, [{ option: q.parts[0].correct, speed: 1 }, null])).toEqual({ points: 500, right: [true, false] });
+  });
+  it('times the answer on the server and shares ranks on a tie', () => {
+    openFirst(); now += 15_000;
+    e.answer(a, e.question.id, 0, correct()); e.answer(b, e.question.id, 0, correct());
+    e.next();
+    expect(score(a)).toBe(750);
+    expect(e.playerView(e.team(b)).me.rank).toBe(1);
+  });
+});
+
+describe('answers', () => {
+  it('uses the time of the last change, but not of a repeat tap', () => {
+    openFirst();
+    e.answer(a, e.question.id, 0, correct());
+    e.answer(b, e.question.id, 0, wrong());
+    now += 15_000;
+    e.answer(a, e.question.id, 0, correct()); e.answer(b, e.question.id, 0, correct());
+    e.next();
+    expect([score(a), score(b)]).toEqual([1000, 750]);
+  });
+  it('rejects late, paused, wrong-question and nonsense answers', () => {
+    expect(() => e.answer(a, 'gk1', 0, 0)).toThrow();
+    openFirst();
+    expect(() => e.answer(a, 'gk2', 0, 0)).toThrow();
+    expect(() => e.answer(a, 'gk1', 0, 9)).toThrow();
+    expect(() => e.answer(a, 'gk1', 1, 0)).toThrow();
+    e.pause(); expect(() => e.answer(a, 'gk1', 0, 0)).toThrow(/paused/); e.resume();
+    now += 30_000;
+    expect(() => e.answer(a, 'gk1', 0, 0)).toThrow(/Time/);
+    e.tick(); expect(e.state.stage).toBe('reveal');
+  });
+  it('never sends the correct answer before the reveal', () => {
+    for (let i = 0; i < 3; i++) { expect(JSON.stringify(e.playerView(e.team(a)))).not.toContain('correct'); e.next(); }
+    expect(e.state.stage).toBe('open');
+    expect(JSON.stringify(e.playerView(e.team(a)))).not.toMatch(/correct|hostNote/);
+    e.next(); expect(e.playerView(e.team(a)).question!.parts[0].correct).toBe(correct());
+  });
+  it('never sends song names or notes to phones', () => {
+    e.goto(2, 0); now += 600_000; e.tick();
+    expect(e.state.stage).toBe('preview'); // Music waits for the host.
+    e.next();
+    const sent = JSON.stringify(e.playerView(e.team(a)));
+    expect(sent).not.toContain("Don't Look Back"); expect(sent).toContain('"isMusic":true');
+  });
+});
+
+describe('pause and time', () => {
+  it('keeps the exact time left, and paused time does not cost points', () => {
+    openFirst(); now += 6_000; e.pause(); now += 500_000; e.tick();
+    expect(e.state.stage).toBe('open'); expect(e.remaining()).toBe(24_000);
+    expect(() => e.next()).toThrow(/paused/);
+    e.resume(); now += 9_000; expect(e.remaining()).toBe(15_000);
+    e.answer(a, e.question.id, 0, correct()); e.next();
+    expect(score(a)).toBe(750);
+  });
+  it('adds time while running or paused', () => {
+    openFirst(); e.addTime(10); expect(e.remaining()).toBe(40_000);
+    e.pause(); e.addTime(10); expect(e.remaining()).toBe(50_000);
+  });
+  it('restores a saved game paused with its time left', () => {
+    openFirst(); now += 10_000; e.answer(a, e.question.id, 0, correct());
+    const saved = JSON.parse(JSON.stringify(e.snapshot()));
+    now += 3_600_000;
+    e = Engine.restore(quiz, saved, () => now);
+    expect(e.state.paused).toBe(true); expect(e.remaining()).toBe(20_000);
+    e.resume(); e.next(); expect(score(a)).toBe(833);
+  });
+});
+
+describe('host tools', () => {
+  it('replay and drop clear points for that question only', () => {
+    openFirst(); e.answer(a, e.question.id, 0, correct()); e.next();
+    e.adjust(a, 50, 'bonus'); expect(score(a)).toBe(1050);
+    e.replay(); expect(score(a)).toBe(50); expect(e.state.stage).toBe('preview');
+    e.drop(); expect(e.state.questionIndex).toBe(1);
+  });
+  it('sets an answer for a team without a speed bonus', () => {
+    openFirst(); e.next(); e.setPick(b, 0, correct()); expect(score(b)).toBe(500);
+  });
+  it('checks names, sizes and the join lock, and is safe to retry', () => {
+    expect(() => join(' alpha ')).toThrow(/already/);
+    expect(() => e.checkJoin({ name: 'X', size: 7 })).toThrow();
+    e.setJoinLock(true); expect(() => join('Gamma')).toThrow(/closed/);
+    expect(e.join({ name: 'Alpha', size: 4, joinId: 'join-Alpha', photo: null }).id).toBe(a);
+  });
+  it('rejoin codes work once and retire the old phone', () => {
+    const old = e.team(a).token;
+    e.createRejoin(a); const c = e.team(a).rejoinCode!;
+    expect(e.useRejoin(c.toLowerCase()).id).toBe(a);
+    expect(e.byToken(old)).toBeUndefined(); expect(() => e.useRejoin(c)).toThrow(); expect(() => e.useRejoin('')).toThrow();
+  });
+  it('rejects a broken question edit', () => {
+    const q = structuredClone(quiz.rounds[0].questions[0]);
+    q.parts[0].options[1] = ' ';
+    expect(() => e.saveQuestion(0, 0, q)).toThrow(/every option/);
+  });
+});
+
+describe('a team disconnecting', () => {
+  it('pauses with the time frozen, and carries on when they are back', () => {
+    openFirst(); now += 10_000; e.teamLeft(b); now += 60_000; e.tick();
+    expect(e.state.paused).toBe(true); expect(e.playerView(e.team(a)).waitingFor).toEqual(['Beta']);
+    e.teamBack(b); expect(e.state.paused).toBe(false); expect(e.remaining()).toBe(20_000);
+  });
+  it('waits for every missing team', () => {
+    openFirst(); e.teamLeft(a); e.teamLeft(b); e.teamBack(a); expect(e.state.paused).toBe(true);
+    e.teamBack(b); expect(e.state.paused).toBe(false);
+  });
+  it('lets the host carry on without them, and stops waiting for their answer', () => {
+    openFirst(); e.teamLeft(b); e.resume(); expect(e.state.paused).toBe(false);
+    e.answer(a, e.question.id, 0, 0); e.tick(); expect(e.state.stage).toBe('reveal');
+    e.teamBack(b); expect(e.state.without).toEqual([]);
+    e.teamLeft(b); expect(e.state.paused).toBe(true); // Dropping again pauses again.
+  });
+  it("never undoes the host's own pause, and ignores the lobby", () => {
+    e.teamLeft(b); expect(e.state.paused).toBe(false);
+    openFirst(); e.pause(); e.teamLeft(b); e.teamBack(b); expect(e.state.paused).toBe(true);
+  });
+  it('carries on if the missing team is removed', () => {
+    openFirst(); e.teamLeft(b); e.remove(b); expect(e.state.paused).toBe(false);
+  });
+});
+
+describe('moving on by itself', () => {
+  const tickAfter = (ms: number) => { now += ms; e.tick(); return e.state.stage; };
+  it('goes from question to scores to the next question on timers', () => {
+    e.next(); e.next(); expect(tickAfter(5_000)).toBe('open');
+    expect(tickAfter(30_000)).toBe('reveal');
+    expect(tickAfter(6_000)).toBe('scores');
+    expect(tickAfter(4_900)).toBe('scores'); expect(tickAfter(100)).toBe('preview');
+    expect(e.state.questionIndex).toBe(1);
+  });
+  it('reveals as soon as every team has answered', () => {
+    openFirst(); e.answer(a, e.question.id, 0, 0); expect(tickAfter(100)).toBe('open');
+    e.answer(b, e.question.id, 0, 1); expect(tickAfter(100)).toBe('reveal');
+  });
+  it('does not wait for a dead phone, but does wait if nobody has answered', () => {
+    openFirst(); e.isActive = (id) => id === a;
+    expect(tickAfter(100)).toBe('open');
+    e.answer(a, e.question.id, 0, 0); expect(tickAfter(100)).toBe('reveal');
+  });
+  it('needs both Facesmash halves', () => {
+    e.goto(7, 0); e.next();
+    for (const t of [a, b]) e.answer(t, e.question.id, 0, 0);
+    expect(tickAfter(100)).toBe('open');
+    for (const t of [a, b]) e.answer(t, e.question.id, 1, 0);
+    expect(tickAfter(100)).toBe('reveal');
+  });
+  it('names the top team for the question and the round', () => {
+    e.goto(0, 4); e.next(); e.answer(a, e.question.id, 0, correct()); e.next(); e.next();
+    expect(e.playerView(e.team(a)).top).toEqual({ names: ['Alpha'], points: 1000, me: true });
+    expect(e.playerView(e.team(b)).top!.me).toBe(false);
+    e.next(); e.next(); e.next(); e.next(); expect(e.state.stage).toBe('standings');
+    expect(e.playerView(e.team(b)).top).toEqual({ names: ['Alpha'], points: 1000, me: false });
+    expect(e.playerView(e.team(a)).teams[0].gained).toBe(1000);
+  });
+});
+
+describe('power-ups', () => {
+  const view = (id: string) => e.playerView(e.team(id));
+  const held = (id: string) => view(id).powers.map((p) => [p.power, p.ready, p.waiting]);
+  const danger = () => quiz.rounds.findIndex((r) => r.penalty);
+
+  it('gives poo for right Jersey answers, usable from the next round', () => {
+    e.goto(1, 0); e.next(); e.answer(a, e.question.id, 0, correct()); e.answer(b, e.question.id, 0, wrong()); e.next();
+    expect(view(a).earned).toEqual(['poo']); expect(held(a)).toEqual([['poo', 0, 1]]); expect(held(b)).toEqual([]);
+    e.next(); e.next(); expect(() => e.usePower(a, 'poo', b)).toThrow(/ready/);
+    e.goto(2, 0); expect(held(a)).toEqual([['poo', 1, 0]]);
+  });
+  it('gives 2x for right Guernsey answers', () => {
+    e.goto(3, 0); e.next(); e.answer(a, e.question.id, 0, correct()); e.next(); expect(view(a).earned).toEqual(['double']);
+  });
+  it('poo hides the question, blocks answers, and returns the victim\'s 2x', () => {
+    e.goto(4, 0); e.state.coldQuestions = []; e.givePower(a, 'poo'); e.givePower(a, 'poo'); e.givePower(b, 'double');
+    e.usePower(b, 'double', null); e.usePower(a, 'poo', b);
+    expect(view(b).hit).toBeNull(); // A surprise until the question shows.
+    expect(() => e.usePower(a, 'poo', b)).toThrow(/already/);
+    e.next();
+    expect(view(b).hit).toEqual({ power: 'poo', by: 'Alpha' });
+    expect(view(b).question).toMatchObject({ text: '', parts: [] }); expect(view(b).question!.image).toBeUndefined();
+    expect(view(a).question!.text).not.toBe('');
+    expect(() => e.answer(b, e.question.id, 0, correct())).toThrow(/poo/);
+    e.answer(a, e.question.id, 0, correct()); e.tick(); expect(e.state.stage).toBe('reveal');
+    expect(held(b)).toEqual([['double', 1, 0]]); expect(held(a)).toEqual([['poo', 1, 0]]);
+  });
+  it('allows only one hit per team, never yourself, and only before the question', () => {
+    const c = join('Gamma');
+    e.goto(4, 0); for (const t of [a, c]) e.givePower(t, 'poo');
+    expect(() => e.usePower(a, 'poo', a)).toThrow(/own team/); expect(() => e.usePower(a, 'poo', 'nope')).toThrow();
+    expect(() => e.usePower(a, 'constructor', b)).toThrow(/Unknown/);
+    e.usePower(a, 'poo', b); expect(() => e.usePower(c, 'poo', b)).toThrow(/already got/);
+    e.next(); expect(() => e.usePower(c, 'poo', a)).toThrow(/Too late/);
+  });
+  it('2x doubles points for that question only', () => {
+    e.goto(4, 3); e.givePower(a, 'double'); e.usePower(a, 'double', null); e.next();
+    e.answer(a, e.question.id, 0, correct()); e.next(); expect(score(a)).toBe(2000);
+    e.next(); e.next(); e.next(); e.answer(a, e.question.id, 0, correct()); e.next(); expect(score(a)).toBe(3000);
+  });
+  it('loses points in the Danger Zone, but not for passing or no answer', () => {
+    e.goto(danger(), 0); e.givePower(a, 'double'); e.usePower(a, 'double', null); e.next();
+    e.answer(a, e.question.id, 0, wrong()); e.answer(b, e.question.id, 0, -1); e.tick();
+    expect(e.state.stage).toBe('reveal'); expect([score(a), score(b)]).toEqual([-1000, 0]);
+    e.goto(0, 0); e.next(); expect(() => e.answer(b, e.question.id, 0, -1)).toThrow(); // No passing elsewhere.
+  });
+  it('cold plunge only works where points can be lost, and stops the loss', () => {
+    e.goto(4, 0); e.givePower(a, 'cold'); expect(() => e.usePower(a, 'cold', null)).toThrow(/ready/);
+    e.goto(danger(), 0); e.givePower(a, 'double');
+    e.usePower(a, 'cold', null); e.usePower(a, 'double', null); e.next();
+    expect(view(a).immune).toBe(true); expect(view(b).immune).toBe(false);
+    expect(() => e.answer(a, e.question.id, 0, -1)).toThrow();
+    e.answer(a, e.question.id, 0, wrong()); e.answer(b, e.question.id, 0, wrong()); e.next();
+    expect([score(a), score(b)]).toEqual([0, -500]); expect(view(a).result!.immune).toBe(true);
+    e.next(); e.next(); e.givePower(a, 'cold'); e.usePower(a, 'cold', null); e.next();
+    e.answer(a, e.question.id, 0, correct()); e.next(); expect(score(a)).toBe(1000);
+  });
+  it('cold plunge goes to the first right answer under 10 seconds, up to 4 each', () => {
+    e.goto(0, 0); e.state.coldQuestions = quiz.rounds.flatMap((r) => (r.power ? [] : r.questions.map((q) => q.id)));
+    e.next(); e.answer(b, e.question.id, 0, wrong()); now += 3_000; e.answer(a, e.question.id, 0, correct());
+    now += 1_000; e.answer(b, e.question.id, 0, correct()); e.next();
+    expect([view(a).earned, view(b).earned]).toEqual([['cold'], []]);
+    e.goto(0, 1); e.next(); now += 10_000; e.answer(a, e.question.id, 0, correct()); e.next(); expect(view(a).earned).toEqual([]);
+    for (let i = 1; i < 6; i++) { e.goto(0, i); e.next(); e.answer(a, e.question.id, 0, correct()); e.next(); }
+    expect(held(a)).toEqual([['cold', 0, 4]]);
+  });
+  it('picks random cold questions only before the Danger Zone', () => {
+    e.next(); const ids = e.state.coldQuestions;
+    expect(ids.length).toBe(12);
+    const allowed = quiz.rounds.slice(0, danger()).filter((r) => !r.power).flatMap((r) => r.questions.map((q) => q.id));
+    expect(ids.every((x) => allowed.includes(x))).toBe(true);
+  });
+  it('dropping a question gives spent power-ups back and removes ones won', () => {
+    e.goto(3, 0); e.givePower(a, 'poo'); e.usePower(a, 'poo', b); e.next(); e.answer(a, e.question.id, 0, correct()); e.next();
+    expect(held(a)).toEqual([['double', 0, 1]]);
+    e.drop(); expect(held(a)).toEqual([['poo', 1, 0]]);
+  });
+  it('lets the host fix an answer after the reveal, including the power-up', () => {
+    e.goto(1, 0); e.next(); e.next(); e.setPick(b, 0, correct()); expect(view(b).earned).toEqual(['poo']);
+    e.setPick(b, 0, wrong()); expect(view(b).earned).toEqual([]);
+  });
+  it('keeps teams but starts again from an old version\'s save', () => {
+    const old = { stage: 'locked', teams: e.state.teams.map(({ powers: _, ...t }) => t) } as never;
+    e = Engine.restore(quiz, old, () => now);
+    expect(e.state.stage).toBe('lobby'); expect(view(a).powers).toEqual([]);
+  });
+});
+
+describe('full game', () => {
+  it('plays 8 rounds of 6 with a photo stage after each', () => {
+    const seen: Record<string, number> = {};
+    for (let i = 0; i < 500 && e.state.stage !== 'final'; i++) {
+      if (e.state.stage === 'reaction') e.react(a, `${e.round.id}.jpg`);
+      e.next(); seen[e.state.stage] = (seen[e.state.stage] ?? 0) + 1;
+    }
+    expect(seen).toEqual({ roundIntro: 8, preview: 48, open: 48, reveal: 48, scores: 40, standings: 8, reaction: 8, gallery: 8, final: 1 });
+  });
+  it('reaction timer moves to the gallery, which still takes a slow upload and respects hiding', () => {
+    e.goto(0, 5); e.next(); e.next(); e.next(); e.next();
+    expect(e.state.stage).toBe('reaction'); now += 60_000; e.tick(); expect(e.state.stage).toBe('gallery');
+    e.react(a, 'x.jpg'); const get = () => e.playerView(e.team(b)).reactions.find((r) => r.teamId === a)!.photo;
+    expect(get()).toBe('x.jpg'); e.hideReaction(a, true); expect(get()).toBeNull();
+  });
+});
+
+describe('questions file', () => {
+  it('is complete', () => {
+    expect(quiz.rounds.map((r) => r.questions.length)).toEqual([6, 6, 6, 6, 6, 6, 6, 6]);
+    const all = quiz.rounds.flatMap((r) => r.questions);
+    expect(new Set(all.map((q) => q.id)).size).toBe(48);
+    for (const q of all) {
+      expect(q.parts.length).toBe(q.kind === 'smash' ? 2 : 1);
+      for (const p of q.parts) { expect(new Set(p.options).size).toBe(4); expect(p.options[p.correct]).toBeTruthy(); }
+      if (q.image) expect(fs.existsSync(new URL(`../content/images/${q.image}`, import.meta.url)), q.image).toBe(true);
+    }
+  });
+});

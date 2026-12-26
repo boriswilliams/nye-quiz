@@ -1,0 +1,1094 @@
+{
+  "title": "Pub Quiz",
+  "rounds": [
+    {
+      "id": "general",
+      "title": "General Knowledge",
+      "emoji": "🧠",
+      "blurb": "A bit of everything to warm you up.",
+      "questions": [
+        {
+          "id": "gk1",
+          "kind": "choice",
+          "text": "What is the largest organ of the human body?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Liver",
+                "Brain",
+                "Lungs",
+                "Skin"
+              ],
+              "correct": 3
+            }
+          ]
+        },
+        {
+          "id": "gk2",
+          "kind": "choice",
+          "text": "What is the chemical symbol for gold?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Gd",
+                "Ag",
+                "Go",
+                "Au"
+              ],
+              "correct": 3
+            }
+          ]
+        },
+        {
+          "id": "gk3",
+          "kind": "choice",
+          "text": "In which year was the Great Fire of London?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "1666",
+                "1605",
+                "1766",
+                "1066"
+              ],
+              "correct": 0
+            }
+          ]
+        },
+        {
+          "id": "gk4",
+          "kind": "choice",
+          "text": "What is the name of the pub in EastEnders?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "The Queen Vic",
+                "The Rovers Return",
+                "The Bull",
+                "The Woolpack"
+              ],
+              "correct": 0
+            }
+          ]
+        },
+        {
+          "id": "gk7",
+          "kind": "choice",
+          "text": "Which planet is closest to the Sun?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Mars",
+                "Earth",
+                "Venus",
+                "Mercury"
+              ],
+              "correct": 3
+            }
+          ]
+        },
+        {
+          "id": "gk8",
+          "kind": "choice",
+          "text": "What is the highest mountain in Wales?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Ben Nevis",
+                "Pen y Fan",
+                "Scafell Pike",
+                "Snowdon (Yr Wyddfa)"
+              ],
+              "correct": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jersey",
+      "title": "Jersey",
+      "emoji": "🐸",
+      "blurb": "How well do you know the other island?",
+      "power": "poo",
+      "questions": [
+        {
+          "id": "je1",
+          "kind": "choice",
+          "text": "What is the capital of Jersey?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "St Brelade",
+                "St Helier",
+                "St Aubin",
+                "Gorey"
+              ],
+              "correct": 1
+            }
+          ]
+        },
+        {
+          "id": "je2",
+          "kind": "choice",
+          "text": "Which potato is Jersey famous for?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "King Edward",
+                "Charlotte",
+                "Jersey Royal",
+                "Maris Piper"
+              ],
+              "correct": 2
+            }
+          ]
+        },
+        {
+          "id": "je3",
+          "kind": "choice",
+          "text": "Which castle overlooks Gorey harbour?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Fort Regent",
+                "Castle Cornet",
+                "Elizabeth Castle",
+                "Mont Orgueil"
+              ],
+              "correct": 3
+            }
+          ]
+        },
+        {
+          "id": "je4",
+          "kind": "choice",
+          "text": "Who founded Jersey Zoo?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Desmond Morris",
+                "Gerald Durrell",
+                "David Attenborough",
+                "Peter Scott"
+              ],
+              "correct": 1
+            }
+          ]
+        },
+        {
+          "id": "je5",
+          "kind": "choice",
+          "text": "Which TV detective series was set in Jersey?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Shoestring",
+                "Lovejoy",
+                "Wycliffe",
+                "Bergerac"
+              ],
+              "correct": 3
+            }
+          ]
+        },
+        {
+          "id": "je6",
+          "kind": "choice",
+          "text": "Which animal is a traditional nickname for Jersey people?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Lobster",
+                "Toad",
+                "Donkey",
+                "Seagull"
+              ],
+              "correct": 1
+            }
+          ],
+          "hostNote": "Crapaud, in Jèrriais."
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "title": "Music",
+      "emoji": "🎵",
+      "blurb": "Listen to the song, then answer.",
+      "questions": [
+        {
+          "id": "mu1",
+          "kind": "choice",
+          "text": "Which band is this?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Oasis",
+                "The Verve",
+                "Blur",
+                "Pulp"
+              ],
+              "correct": 0
+            }
+          ],
+          "music": {
+            "title": "Don't Look Back in Anger",
+            "artist": "Oasis"
+          }
+        },
+        {
+          "id": "mu2",
+          "kind": "choice",
+          "text": "In which year did this song reach UK number 1?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "1979",
+                "1972",
+                "1976",
+                "1982"
+              ],
+              "correct": 2
+            }
+          ],
+          "music": {
+            "title": "Dancing Queen",
+            "artist": "ABBA"
+          }
+        },
+        {
+          "id": "mu3",
+          "kind": "choice",
+          "text": "Which Adele album is this song from?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "21",
+                "19",
+                "25",
+                "30"
+              ],
+              "correct": 0
+            }
+          ],
+          "music": {
+            "title": "Rolling in the Deep",
+            "artist": "Adele"
+          }
+        },
+        {
+          "id": "mu4",
+          "kind": "choice",
+          "text": "Which band is this?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "The Killers",
+                "Kings of Leon",
+                "Franz Ferdinand",
+                "Arctic Monkeys"
+              ],
+              "correct": 0
+            }
+          ],
+          "music": {
+            "title": "Mr. Brightside",
+            "artist": "The Killers"
+          }
+        },
+        {
+          "id": "mu5",
+          "kind": "choice",
+          "text": "Who is singing?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Neil Diamond",
+                "Barry Manilow",
+                "Elton John",
+                "Tom Jones"
+              ],
+              "correct": 0
+            }
+          ],
+          "music": {
+            "title": "Sweet Caroline",
+            "artist": "Neil Diamond"
+          },
+          "hostNote": "Play the original, not a cover."
+        },
+        {
+          "id": "mu6",
+          "kind": "choice",
+          "text": "Who sings on this Mark Ronson hit?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Justin Timberlake",
+                "CeeLo Green",
+                "Bruno Mars",
+                "Pharrell Williams"
+              ],
+              "correct": 2
+            }
+          ],
+          "music": {
+            "title": "Uptown Funk",
+            "artist": "Mark Ronson"
+          }
+        }
+      ]
+    },
+    {
+      "id": "guernsey",
+      "title": "Guernsey",
+      "emoji": "🐄",
+      "blurb": "Home advantage. No excuses.",
+      "power": "double",
+      "questions": [
+        {
+          "id": "gk5",
+          "kind": "choice",
+          "text": "Which French author lived in exile at Hauteville House in Guernsey?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Alexandre Dumas",
+                "Émile Zola",
+                "Victor Hugo",
+                "Jules Verne"
+              ],
+              "correct": 2
+            }
+          ],
+          "hostNote": "He worked on Les Misérables while living in Guernsey."
+        },
+        {
+          "id": "gk6",
+          "kind": "choice",
+          "text": "Which animal is a traditional nickname for Guernsey people?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Toad",
+                "Donkey",
+                "Crab",
+                "Goat"
+              ],
+              "correct": 1
+            }
+          ],
+          "hostNote": "Toads (crapauds) are Jersey people."
+        },
+        {
+          "id": "gu1",
+          "kind": "choice",
+          "text": "What colour are Guernsey post boxes?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Yellow",
+                "Blue",
+                "Green",
+                "Red"
+              ],
+              "correct": 1
+            }
+          ]
+        },
+        {
+          "id": "gu2",
+          "kind": "choice",
+          "text": "On which date does Guernsey celebrate Liberation Day?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "11 November",
+                "6 June",
+                "8 May",
+                "9 May"
+              ],
+              "correct": 3
+            }
+          ]
+        },
+        {
+          "id": "gu3",
+          "kind": "choice",
+          "text": "What is the name of the traditional Guernsey fruit bread?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Stollen",
+                "Barmbrack",
+                "Bara brith",
+                "Gâche"
+              ],
+              "correct": 3
+            }
+          ]
+        },
+        {
+          "id": "gu4",
+          "kind": "choice",
+          "text": "What is Guernsey's Little Chapel decorated with?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Driftwood",
+                "Gold leaf",
+                "Shells, pebbles and broken china",
+                "Old coins"
+              ],
+              "correct": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "locations",
+      "title": "Locations",
+      "emoji": "🌍",
+      "blurb": "Some with pictures, some without.",
+      "questions": [
+        {
+          "id": "lo1",
+          "kind": "choice",
+          "text": "Which Channel Islands landmark is this?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Vale Castle",
+                "Mont Orgueil",
+                "Castle Cornet",
+                "Fort Grey"
+              ],
+              "correct": 2
+            }
+          ],
+          "image": "e53830b5b10fc92db4da2ceb.jpg"
+        },
+        {
+          "id": "lo2",
+          "kind": "choice",
+          "text": "This sculpture stands in which town?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Gateshead",
+                "Sunderland",
+                "Durham",
+                "Middlesbrough"
+              ],
+              "correct": 0
+            }
+          ],
+          "image": "64b8157be9a69cafa02bcf4f.jpg",
+          "hostNote": "It is the Angel of the North."
+        },
+        {
+          "id": "lo3",
+          "kind": "choice",
+          "text": "This ancient building is in which country?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Turkey",
+                "Egypt",
+                "Morocco",
+                "Jordan"
+              ],
+              "correct": 3
+            }
+          ],
+          "image": "946ab216e4be27678cf2b43f.jpg",
+          "hostNote": "It is the Treasury at Petra."
+        },
+        {
+          "id": "lo4",
+          "kind": "choice",
+          "text": "Which island has La Coupée, a narrow ridge joining its two parts?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Jersey",
+                "Sark",
+                "Herm",
+                "Alderney"
+              ],
+              "correct": 1
+            }
+          ]
+        },
+        {
+          "id": "lo5",
+          "kind": "choice",
+          "text": "Which city is home to the Royal Mile?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "London",
+                "York",
+                "Edinburgh",
+                "Cardiff"
+              ],
+              "correct": 2
+            }
+          ]
+        },
+        {
+          "id": "lo6",
+          "kind": "choice",
+          "text": "What is the capital of Australia?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Canberra",
+                "Melbourne",
+                "Perth",
+                "Sydney"
+              ],
+              "correct": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sport",
+      "title": "Sport",
+      "emoji": "⚽",
+      "blurb": "From Footes Lane to Wimbledon.",
+      "questions": [
+        {
+          "id": "sp1",
+          "kind": "choice",
+          "text": "Which Wimbledon title did Guernsey's Heather Watson win in 2016?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Women's singles",
+                "Girls' singles",
+                "Mixed doubles",
+                "Women's doubles"
+              ],
+              "correct": 2
+            }
+          ]
+        },
+        {
+          "id": "sp2",
+          "kind": "choice",
+          "text": "The Channel Islands compete for the Muratti Vase in which sport?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Rugby",
+                "Football",
+                "Sailing",
+                "Cricket"
+              ],
+              "correct": 1
+            }
+          ]
+        },
+        {
+          "id": "sp3",
+          "kind": "choice",
+          "text": "Who captained England when they won the 1966 World Cup?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Bobby Moore",
+                "Geoff Hurst",
+                "Gordon Banks",
+                "Bobby Charlton"
+              ],
+              "correct": 0
+            }
+          ]
+        },
+        {
+          "id": "sp4",
+          "kind": "choice",
+          "text": "What is the maximum standard break in snooker?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "155",
+                "180",
+                "140",
+                "147"
+              ],
+              "correct": 3
+            }
+          ],
+          "hostNote": "155 is only possible with a free ball."
+        },
+        {
+          "id": "sp5",
+          "kind": "choice",
+          "text": "How many players does each rugby union team have on the pitch?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "15",
+                "11",
+                "13",
+                "14"
+              ],
+              "correct": 0
+            }
+          ]
+        },
+        {
+          "id": "sp6",
+          "kind": "choice",
+          "text": "Which tennis Grand Slam is played on clay?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "French Open",
+                "Australian Open",
+                "Wimbledon",
+                "US Open"
+              ],
+              "correct": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "danger",
+      "title": "Danger Zone",
+      "emoji": "💣",
+      "blurb": "Wrong answers lose points. Not sure? Pass.",
+      "penalty": true,
+      "questions": [
+        {
+          "id": "dz1",
+          "kind": "choice",
+          "text": "How many hearts does an octopus have?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "2",
+                "1",
+                "3",
+                "8"
+              ],
+              "correct": 2
+            }
+          ]
+        },
+        {
+          "id": "dz2",
+          "kind": "choice",
+          "text": "What is the smallest country in the world?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Liechtenstein",
+                "Monaco",
+                "San Marino",
+                "Vatican City"
+              ],
+              "correct": 3
+            }
+          ]
+        },
+        {
+          "id": "dz3",
+          "kind": "choice",
+          "text": "What is the longest river in the UK?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Thames",
+                "Trent",
+                "Severn",
+                "Mersey"
+              ],
+              "correct": 2
+            }
+          ]
+        },
+        {
+          "id": "dz4",
+          "kind": "choice",
+          "text": "How many of his wives did Henry VIII have beheaded?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "2",
+                "1",
+                "3",
+                "4"
+              ],
+              "correct": 0
+            }
+          ],
+          "hostNote": "Anne Boleyn and Catherine Howard."
+        },
+        {
+          "id": "dz5",
+          "kind": "choice",
+          "text": "Which element has the chemical symbol K?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Krypton",
+                "Potassium",
+                "Calcium",
+                "Phosphorus"
+              ],
+              "correct": 1
+            }
+          ]
+        },
+        {
+          "id": "dz6",
+          "kind": "choice",
+          "text": "Which country gave the Statue of Liberty to the USA?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Spain",
+                "France",
+                "Italy",
+                "United Kingdom"
+              ],
+              "correct": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "facesmash",
+      "title": "Facesmash",
+      "emoji": "🤪",
+      "blurb": "Two celebs, one face. Name both halves.",
+      "questions": [
+        {
+          "id": "fs1",
+          "kind": "smash",
+          "text": "Which two celebs have been smashed together?",
+          "seconds": 45,
+          "parts": [
+            {
+              "label": "Left half",
+              "options": [
+                "Tom Cruise",
+                "Johnny Depp",
+                "Rob Lowe",
+                "Keanu Reeves"
+              ],
+              "correct": 0
+            },
+            {
+              "label": "Right half",
+              "options": [
+                "Chris Hemsworth",
+                "Brad Pitt",
+                "Bradley Cooper",
+                "Ryan Gosling"
+              ],
+              "correct": 1
+            }
+          ],
+          "image": "546aeb625de09a1665b075cb.jpg"
+        },
+        {
+          "id": "fs2",
+          "kind": "smash",
+          "text": "Which two celebs have been smashed together?",
+          "seconds": 45,
+          "parts": [
+            {
+              "label": "Left half",
+              "options": [
+                "Scarlett Johansson",
+                "Blake Lively",
+                "Kirsten Dunst",
+                "Charlize Theron"
+              ],
+              "correct": 0
+            },
+            {
+              "label": "Right half",
+              "options": [
+                "Reese Witherspoon",
+                "Amy Adams",
+                "Margot Robbie",
+                "Cameron Diaz"
+              ],
+              "correct": 2
+            }
+          ],
+          "faces": {
+            "left": {
+              "src": "johansson.jpg",
+              "zoom": 1.4864,
+              "x": 0.0235,
+              "y": 0.3193
+            },
+            "right": {
+              "src": "robbie.jpg",
+              "zoom": 1.0276,
+              "x": 0.142,
+              "y": 0.1199
+            }
+          },
+          "image": "fff02066b4d00d9ba2d4a8ad.jpg"
+        },
+        {
+          "id": "fs3",
+          "kind": "smash",
+          "text": "Which two celebs have been smashed together?",
+          "seconds": 45,
+          "parts": [
+            {
+              "label": "Left half",
+              "options": [
+                "Kevin Hart",
+                "Eddie Murphy",
+                "Jamie Foxx",
+                "Will Smith"
+              ],
+              "correct": 3
+            },
+            {
+              "label": "Right half",
+              "options": [
+                "Samuel L. Jackson",
+                "Idris Elba",
+                "Morgan Freeman",
+                "Denzel Washington"
+              ],
+              "correct": 3
+            }
+          ],
+          "image": "22424066cf4ede5410a6ac41.jpg"
+        },
+        {
+          "id": "fs4",
+          "kind": "smash",
+          "text": "Which two celebs have been smashed together?",
+          "seconds": 45,
+          "parts": [
+            {
+              "label": "Left half",
+              "options": [
+                "Emma Watson",
+                "Keira Knightley",
+                "Emma Stone",
+                "Jessica Chastain"
+              ],
+              "correct": 2
+            },
+            {
+              "label": "Right half",
+              "options": [
+                "Jennifer Aniston",
+                "Anne Hathaway",
+                "Jennifer Lawrence",
+                "Natalie Portman"
+              ],
+              "correct": 2
+            }
+          ],
+          "faces": {
+            "left": {
+              "src": "stone.jpg",
+              "zoom": 1.744,
+              "x": -0.1038,
+              "y": 0.324
+            },
+            "right": {
+              "src": "lawrence.jpg",
+              "zoom": 0.968,
+              "x": 0.1955,
+              "y": 0.0592
+            }
+          },
+          "image": "74d3deba0e2be2a005c48ffc.jpg"
+        },
+        {
+          "id": "fs5",
+          "kind": "smash",
+          "text": "Which two celebs have been smashed together?",
+          "seconds": 45,
+          "parts": [
+            {
+              "label": "Left half",
+              "options": [
+                "Leonardo DiCaprio",
+                "Ben Affleck",
+                "Mark Wahlberg",
+                "Edward Norton"
+              ],
+              "correct": 0
+            },
+            {
+              "label": "Right half",
+              "options": [
+                "Jake Gyllenhaal",
+                "Matt Damon",
+                "Matthew McConaughey",
+                "Christian Bale"
+              ],
+              "correct": 1
+            }
+          ],
+          "faces": {
+            "left": {
+              "src": "dicaprio.jpg",
+              "zoom": 1.3707,
+              "x": 0.0501,
+              "y": 0.229
+            },
+            "right": {
+              "src": "damon.jpg",
+              "zoom": 1.1334,
+              "x": 0.1143,
+              "y": 0.1754
+            }
+          },
+          "image": "f1d79b27acd483ac7db06803.jpg"
+        },
+        {
+          "id": "fs6",
+          "kind": "smash",
+          "text": "Which two celebs have been smashed together?",
+          "seconds": 45,
+          "parts": [
+            {
+              "label": "Left half",
+              "options": [
+                "Alan Shearer",
+                "Gary Lineker",
+                "Jamie Redknapp",
+                "Matt Le Tissier"
+              ],
+              "correct": 3
+            },
+            {
+              "label": "Right half",
+              "options": [
+                "Steven Gerrard",
+                "Michael Owen",
+                "Frank Lampard",
+                "David Beckham"
+              ],
+              "correct": 3
+            }
+          ],
+          "hostNote": "The Guernsey one: Matt Le Tissier was born in St Peter Port.",
+          "faces": {
+            "left": {
+              "src": "letissier.jpg",
+              "zoom": 1.1772,
+              "x": 0.068,
+              "y": 0.1971
+            },
+            "right": {
+              "src": "beckham.jpg",
+              "zoom": 1.1977,
+              "x": -0.0043,
+              "y": 0.0867
+            }
+          },
+          "image": "9b23a71a5a40485254ef788b.jpg"
+        }
+      ]
+    }
+  ]
+}
