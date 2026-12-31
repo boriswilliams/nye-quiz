@@ -5,8 +5,7 @@
     "Mikhail",
     "Kojo",
     "Haris",
-    "Yash",
-    "David"
+    "Yash"
   ],
   "rounds": [
     {
@@ -579,25 +578,6 @@
                 "t l a",
                 "queens",
                 "t b y"
-              ],
-              "correct": 1
-            }
-          ]
-        },
-        {
-          "id": "bhg6",
-          "kind": "choice",
-          "text": "What field does David usually work in?",
-          "seconds": 30,
-          "about": "David",
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Engineering",
-                "Healthcare",
-                "Drug dealing",
-                "Law"
               ],
               "correct": 1
             }

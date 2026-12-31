@@ -375,16 +375,16 @@ describe('full game', () => {
   it('plays every round through to the final scores', () => {
     const seen: Record<string, number> = {};
     for (let i = 0; i < 500 && e.state.stage !== 'final'; i++) { e.next(); seen[e.state.stage] = (seen[e.state.stage] ?? 0) + 1; }
-    expect(seen).toEqual({ roundIntro: 6, preview: 36, open: 36, reveal: 36, scores: 30, standings: 6, final: 1 });
+    expect(seen).toEqual({ roundIntro: 6, preview: 35, open: 35, reveal: 35, scores: 29, standings: 6, final: 1 });
   });
 });
 
 describe('questions file', () => {
   it('is complete', () => {
-    expect(quiz.rounds.map((r) => r.questions.length)).toEqual([6, 6, 6, 6, 6, 6]);
-    expect(quiz.people).toEqual(['Dylan', 'Mikhail', 'Kojo', 'Haris', 'Yash', 'David']);
+    expect(quiz.rounds.map((r) => r.questions.length)).toEqual([6, 6, 6, 6, 5, 6]);
+    expect(quiz.people).toEqual(['Dylan', 'Mikhail', 'Kojo', 'Haris', 'Yash']);
     const all = quiz.rounds.flatMap((r) => r.questions);
-    expect(new Set(all.map((q) => q.id)).size).toBe(36);
+    expect(new Set(all.map((q) => q.id)).size).toBe(35);
     for (const q of all) {
       if (q.about) expect(quiz.people).toContain(q.about);
       expect(q.parts.length).toBe(q.kind === 'smash' ? 2 : 1);

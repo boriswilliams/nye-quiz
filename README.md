@@ -54,15 +54,15 @@ If Windows asks about Node.js when you start the quiz, choose Allow. On Linux, i
 
 ## Running the night
 
-Before the start, the big screen shows the join QR code and how many players have joined (for example 4/6). Each person joins on their own phone with a name they pick.
+Before the start, the big screen shows the join QR code and how many players have joined (for example 3/5). Each person joins on their own phone with a name they pick.
 
 ### Match players to people
 
-On the **Players** tab, set **Really** for each player to who they actually are (Dylan, Mikhail, Kojo, Haris, Yash or David). A question about someone is then hidden from them and they sit it out. They score nothing on it, so give everyone the same number of questions about them. The Live tab reminds you about anyone not matched yet. If nobody is matched to a person, everyone plays the questions about them.
+On the **Players** tab, set **Really** for each player to who they actually are (Dylan, Mikhail, Kojo, Haris or Yash). A question about someone is then hidden from them and they sit it out. They score nothing on it, so give everyone the same number of questions about them. The Live tab reminds you about anyone not matched yet. If nobody is matched to a person, everyone plays the questions about them.
 
 ### Rounds
 
-There are 6 rounds of 6 questions: General Knowledge, Locations (Manchester), Kanye, Danger Zone, Big Hand Gang and Facesmash.
+There are 6 rounds: General Knowledge, Locations (Manchester), Kanye, Danger Zone, Big Hand Gang (5 questions, one about each of you) and Facesmash. The others have 6 questions each.
 
 **Big Hand Gang** is the round about you lot. Each question is about one person, who sits it out and watches the others guess. To change one, pick it in the **Questions** tab, edit the text and answers, and check **Who is it about?**. Any question in any round can be about someone.
 
