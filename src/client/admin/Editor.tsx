@@ -1,27 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AdminView, FaceAdjust, Question } from '../../shared/types';
-import { loadImage, shrinkPhoto } from '../shared/photo';
-import { SMASH_SIZE, drawSmash } from '../shared/smash';
 import { useRun } from './api';
+import { loadImage, shrinkPhoto } from './photo';
+import { SMASH_SIZE, drawSmash } from './smash';
 
 export function Editor({ view }: { view: AdminView }) {
   const [at, setAt] = useState<[number, number]>([0, 0]);
   const q = view.quiz.rounds[at[0]].questions[at[1]];
   return (
-    <div className="editor">
-      <nav className="card qlist" aria-label="Questions">
-        {view.quiz.rounds.map((r, ri) => (
-          <div key={r.id}><h3>{r.title}</h3>
-            {r.questions.map((x, i) => <button key={x.id} aria-pressed={at[0] === ri && at[1] === i} onClick={() => setAt([ri, i])}>{i + 1}. {x.text}{x.kind === 'smash' ? ` (${x.parts.map((p) => p.options[p.correct]).join(' + ')})` : ''}</button>)}
-          </div>
-        ))}
-      </nav>
-      <Form key={q.id} question={q} at={at} />
-    </div>
+    <>
+      <section className="card">
+        <label className="stack">Question to edit
+          <select value={`${at[0]}:${at[1]}`} onChange={(e) => setAt(e.target.value.split(':').map(Number) as [number, number])}>
+            {view.quiz.rounds.map((r, ri) => <optgroup key={r.id} label={r.title}>
+              {r.questions.map((x, i) => <option key={x.id} value={`${ri}:${i}`}>{i + 1}. {x.about ? `[${x.about}] ` : ''}{x.text}{x.kind === 'smash' ? ` (${x.parts.map((p) => p.options[p.correct]).join(' + ')})` : ''}</option>)}
+            </optgroup>)}
+          </select>
+        </label>
+      </section>
+      <Form key={q.id} question={q} at={at} people={view.quiz.people} />
+    </>
   );
 }
 
-function Form({ question, at }: { question: Question; at: [number, number] }) {
+function Form({ question, at, people }: { question: Question; at: [number, number]; people: string[] }) {
   const run = useRun();
   const [q, setQ] = useState<Question>(() => structuredClone(question));
   const [message, setMessage] = useState('');
@@ -54,6 +56,13 @@ function Form({ question, at }: { question: Question; at: [number, number] }) {
           </fieldset>
         ))}
       </div>
+      {people.length > 0 && (
+        <label>Who is it about? They sit it out
+          <select value={q.about ?? ''} onChange={(e) => change({ about: e.target.value || undefined })}>
+            <option value="">Nobody</option>{people.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </label>
+      )}
       <label className="short">Timer in seconds<input type="number" min="5" max="300" value={q.seconds} onChange={(e) => change({ seconds: Number(e.target.value) })} /></label>
       {q.music && <div className="parts">
         <label>Song<input value={q.music.title} onChange={(e) => change({ music: { ...q.music!, title: e.target.value } })} /></label>

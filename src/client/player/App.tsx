@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { COLD_MAX, COLD_SECONDS, PASS, POWERS, WRONG_POINTS, type PlayerView, type Power, type TeamRow } from '../../shared/types';
+import { COLD_MAX, COLD_SECONDS, PASS, POWERS, WRONG_POINTS, type PlayerRow, type PlayerView, type Power } from '../../shared/types';
 import { Avatar } from '../shared/Avatar';
 import { MuteButton, play } from '../shared/sfx';
 import { useCountdown } from '../shared/useCountdown';
 import { Join } from './Join';
-import { PhotoPicker } from './PhotoPicker';
-import { Hit, PowerBar } from './Powers';
+import { Hit, PowerBar, SitOut } from './Powers';
 import { post, token, useGame } from './session';
 import { Tutorial } from './Tutorial';
 import { useSounds } from './useSounds';
@@ -27,7 +26,7 @@ export function App() {
   }, [rejoining]);
 
   const { view, online, replaced, takeOver, answer, usePower } = useGame(rejoining ? null : auth, () => {
-    setNotice("Your team isn't in this game any more. Join again, or ask the host for a rejoin code.");
+    setNotice("You're not in this game any more. Join again, or ask the host for a rejoin code.");
     use(null);
   });
 
@@ -41,21 +40,21 @@ export function App() {
   if (rejoining) return <Message title="Rejoining…" />;
   if (!auth) return <Join notice={notice} onJoined={(t) => { setNotice(''); use(t); }} />;
   if (replaced) return (
-    <Message title="Open somewhere else" text="Your team is now using another phone or tab.">
+    <Message title="Open somewhere else" text="You are now playing on another phone or tab.">
       <button className="btn big" onClick={takeOver}>Use this one instead</button>
     </Message>
   );
   if (!view) return <Message title="Connecting…" text={online ? '' : "Can't reach the quiz. Check you're on the right Wi-Fi."} />;
   return (
     <div className={view.powers.length ? 'has-powers' : ''}>
-      {!online && <div className="offline" role="status">Reconnecting… your team and score are safe</div>}
+      {!online && <div className="offline" role="status">Reconnecting… your score is safe</div>}
       <header className="top">
-        <Avatar name={view.me.name} photo={view.me.photo} size={36} />
+        <Avatar name={view.me.name} size={36} />
         <span className="who">{view.me.name}</span>
         <span className="score">{points(view.me.score)}</span>
         <MuteButton />
       </header>
-      <Stage view={view} answer={answer} auth={auth} />
+      <Stage view={view} answer={answer} />
       <PowerBar view={view} onUse={usePower} />
       {view.paused && (
         <div className="paused" role="alertdialog" aria-label="Paused">
@@ -71,7 +70,7 @@ function Message({ title, text, children }: { title: string; text?: string; chil
   return <main className="screen centre"><h1>{title}</h1>{text && <p>{text}</p>}{children}</main>;
 }
 
-function Stage({ view, answer, auth }: { view: PlayerView; answer: AnswerFn; auth: string }) {
+function Stage({ view, answer }: { view: PlayerView; answer: AnswerFn }) {
   const { round, question } = view;
   switch (view.stage) {
     case 'lobby': return (
@@ -79,9 +78,9 @@ function Stage({ view, answer, auth }: { view: PlayerView; answer: AnswerFn; aut
         <h1>You're in!</h1>
         <p className="lead">Flick through this while you wait, and turn your sound on.</p>
         <Tutorial />
-        <h2>Teams so far</h2>
+        <h2>Players so far</h2>
         <ul className="lobby">
-          {view.teams.map((t) => <li key={t.id}><Avatar name={t.name} photo={t.photo} size={72} /><span>{t.name}</span></li>)}
+          {view.players.map((t) => <li key={t.id}><Avatar name={t.name} size={72} /><span>{t.name}</span></li>)}
         </ul>
       </main>
     );
@@ -100,25 +99,12 @@ function Stage({ view, answer, auth }: { view: PlayerView; answer: AnswerFn; aut
       </main>
     );
     case 'preview': return <Preview view={view} />;
-    case 'open': case 'reveal': return view.stage === 'open' && view.hit
-      ? <Hit by={view.hit.by} /> : <QuestionScreen key={question!.id} view={view} answer={answer} />;
+    case 'open': case 'reveal':
+      if (view.stage === 'open' && view.hit) return <Hit by={view.hit.by} />;
+      if (view.stage === 'open' && view.sitOut) return <SitOut />;
+      return <QuestionScreen key={question!.id} view={view} answer={answer} />;
     case 'scores': return <Board view={view} title="Scores" />;
     case 'standings': return <Board view={view} title={`After round ${round!.number}`} />;
-    case 'reaction': return <ReactionScreen view={view} auth={auth} />;
-    case 'gallery': return (
-      <main className="screen">
-        <p className="eyebrow">Round {round!.number}: {round!.title}</p>
-        <h1>The reactions</h1>
-        <ul className="gallery">
-          {view.reactions.map((r) => (
-            <li key={r.teamId}>
-              {r.photo ? <img src={`/media/uploads/${r.photo}`} alt={`${r.name}'s reaction`} /> : <div className="nophoto">No picture</div>}
-              <span>{r.name}</span>
-            </li>
-          ))}
-        </ul>
-      </main>
-    );
     case 'final': return <Board view={view} title={view.me.rank === 1 ? 'You won!' : 'Final scores'} podium />;
   }
 }
@@ -132,7 +118,7 @@ function Preview({ view }: { view: PlayerView }) {
       <p className="eyebrow">{view.round!.title}</p>
       <h1>Question {q.number}</h1>
       {view.timer && <span className="ready" role="timer">{time.seconds}</span>}
-      <p className="lead">{q.isMusic ? 'Listen up! The song is about to play.' : 'Get ready…'}</p>
+      <p className="lead">{view.sitOut ? "This one's about you, so sit it out." : q.isMusic ? 'Listen up! The song is about to play.' : 'Get ready…'}</p>
       {canUse && <p className="lead"><strong>Use a power-up now, or save it.</strong></p>}
       {q.cold && <p className="tag">{POWERS.cold.emoji} Cold plunge up for grabs! Be first with the right answer in under {COLD_SECONDS} seconds.</p>}
     </main>
@@ -186,7 +172,7 @@ function QuestionScreen({ view, answer }: { view: PlayerView; answer: AnswerFn }
   else {
     const right = view.result!.right.filter(Boolean).length, n = view.result!.points;
     const gain = `${n > 0 ? '+' : ''}${points(n)}${view.result!.doubled && n ? ' with 2x' : ''}`;
-    status = view.hit ? "Covered in poo, so no answer this time"
+    status = view.hit ? "Covered in poo, so no answer this time" : view.sitOut ? "This one was about you"
       : right === q.parts.length ? `Correct! ${gain}` : right ? `Half right! ${gain}`
       : passed ? 'You passed' : picks.some((p) => p !== null) ? (n < 0 ? `Wrong! ${gain}` : view.result!.immune ? 'Wrong, but your cold plunge saved you' : 'Not this time') : 'No answer';
   }
@@ -233,34 +219,8 @@ function QuestionScreen({ view, answer }: { view: PlayerView; answer: AnswerFn }
   );
 }
 
-function ReactionScreen({ view, auth }: { view: PlayerView; auth: string }) {
-  const time = useCountdown(view.timer);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [failed, setFailed] = useState<string | null>(null);
-  const send = async (photo: string) => {
-    setBusy(true); setError(''); setFailed(null);
-    try { await post('/api/reaction', { token: auth, photo }); }
-    catch (e) { setError((e as Error).message); setFailed(photo); }
-    setBusy(false);
-  };
-  return (
-    <main className="screen">
-      <div className="qhead"><p className="eyebrow">Round {view.round!.number} reaction</p><span className={`clock ${time.seconds <= 10 ? 'hurry' : ''}`} role="timer">{time.seconds}</span></div>
-      <h1>How was that round?</h1>
-      <p className="lead">You're {ordinal(view.me.rank)}. Show everyone how it feels!</p>
-      {view.myReaction && <img className="preview wide" src={`/media/uploads/${view.myReaction}`} alt="Your reaction" />}
-      {view.myReaction && !busy && <p className="status good" role="status">Sent! You can swap it until time's up.</p>}
-      {busy && <p className="status" role="status">Sending…</p>}
-      {error && <p className="error" role="alert">{error}</p>}
-      {failed && !busy && <button className="btn big" onClick={() => void send(failed)}>Send it again</button>}
-      <PhotoPicker onPhoto={(p) => void send(p)} disabled={busy} />
-    </main>
-  );
-}
-
 function Board({ view, title, podium }: { view: PlayerView; title: string; podium?: boolean }) {
-  const top = podium ? view.teams.slice(0, 3) : [];
+  const top = podium ? view.players.slice(0, 3) : [];
   return (
     <main className="screen">
       <h1>{title}</h1>
@@ -272,22 +232,22 @@ function Board({ view, title, podium }: { view: PlayerView; title: string; podiu
         <ol className="podium">
           {[top[1], top[0], top[2]].map((t, i) => t && (
             <li key={t.id} className={`p${[2, 1, 3][i]}`}>
-              <Avatar name={t.name} photo={t.photo} size={i === 1 ? 88 : 64} /><span>{t.name}</span><b>{t.rank}</b>
+              <Avatar name={t.name} size={i === 1 ? 88 : 64} /><span>{t.name}</span><b>{t.rank}</b>
             </li>
           ))}
         </ol>
       )}
-      <Rows teams={view.teams} me={view.me.id} />
+      <Rows players={view.players} me={view.me.id} />
     </main>
   );
 }
 
-function Rows({ teams, me }: { teams: TeamRow[]; me: string }) {
+function Rows({ players, me }: { players: PlayerRow[]; me: string }) {
   return (
     <ol className="rows">
-      {teams.map((t) => (
+      {players.map((t) => (
         <li key={t.id} className={t.id === me ? 'me' : ''}>
-          <b>{t.rank}</b><Avatar name={t.name} photo={t.photo} size={40} /><span>{t.name}</span><em>{points(t.score)}{t.gained !== 0 && <small>{t.gained > 0 ? '+' : ''}{points(t.gained)}</small>}</em>
+          <b>{t.rank}</b><Avatar name={t.name} size={40} /><span>{t.name}</span><em>{points(t.score)}{t.gained !== 0 && <small>{t.gained > 0 ? '+' : ''}{points(t.gained)}</small>}</em>
         </li>
       ))}
     </ol>

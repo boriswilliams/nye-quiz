@@ -2,8 +2,8 @@ import { exec, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lanAddresses } from './adminServer';
 import { startApp } from './app';
+import { lanAddresses } from './host';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 /** Newest change under a folder, so the pages are rebuilt after an update. */
@@ -16,13 +16,18 @@ try {
     console.log('\n  Updating the quiz pages...');
     execSync('npm run build', { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
   }
-  const app = await startApp({ root, playerPort: Number(process.env.PORT ?? 3000), adminPort: Number(process.env.ADMIN_PORT ?? 3001) });
-  const adminUrl = `http://localhost:${app.ports.admin}`;
-  console.log(`\n  PUB QUIZ IS RUNNING\n\n  Host screen (this laptop only): ${adminUrl}`);
-  for (const a of lanAddresses()) console.log(`  Phones (${a.name}): http://${a.address}:${app.ports.player}`);
-  if (app.restored) console.log('\n  Your last game was restored and is paused. Press Resume when teams are back.');
+  const app = await startApp({ root, port: Number(process.env.PORT ?? 3000) });
+  const screen = `http://localhost:${app.port}/screen`;
+  const lan = lanAddresses();
+  console.log(`\n  PUB QUIZ IS RUNNING\n\n  Big screen: ${screen} (only on this computer). Scan its host QR code with your phone.`);
+  if (lan[0]) console.log(`  Or type this on your phone: http://${lan[0].address}:${app.port}/host#${app.key}`);
+  for (const a of lan) console.log(`  Players (${a.name}): http://${a.address}:${app.port}`);
+  if (app.restored) console.log('\n  Your last game was restored and is paused. Press Resume when everyone is back.');
   console.log('\n  Keep this window open. Press Ctrl+C to stop.\n');
-  if (process.argv.includes('--open')) exec(process.platform === 'win32' ? `start "" "${adminUrl}"` : `open "${adminUrl}"`);
+  if (process.argv.includes('--open')) {
+    const opener = process.platform === 'win32' ? 'start ""' : process.platform === 'darwin' ? 'open' : 'xdg-open';
+    exec(`${opener} "${screen}"`);
+  }
   const stop = () => { void app.close().finally(() => process.exit(0)); };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);

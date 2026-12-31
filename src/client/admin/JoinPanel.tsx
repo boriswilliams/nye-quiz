@@ -4,10 +4,11 @@ import { Avatar } from '../shared/Avatar';
 import { useRun } from './api';
 import { Qr } from './Qr';
 
-/** Safe to turn towards the room: shows no answers. */
+const fit = () => Math.round(Math.max(220, Math.min(window.innerWidth - 48, window.innerHeight - 260, 560)));
+
+/** Safe to show the room: no answers on it. */
 export function JoinPanel({ view, base, host, onHost, onClose }: { view: AdminView; base: string; host: string; onHost: (a: string) => void; onClose: () => void }) {
   const run = useRun();
-  const fit = () => Math.max(260, Math.min(window.innerHeight - 210, window.innerWidth * 0.5, 640));
   const [size, setSize] = useState(fit);
   useEffect(() => {
     const resize = () => setSize(fit());
@@ -18,23 +19,37 @@ export function JoinPanel({ view, base, host, onHost, onClose }: { view: AdminVi
   }, [onClose]);
   return (
     <div className="join-panel" role="dialog" aria-modal="true" aria-label="Join the quiz">
-      <div className="join-main">
-        <div><Qr url={`${base}/`} size={Math.round(size)} /></div>
-        <div className="join-text">
-          <h1>Scan to play</h1>
-          <p>1. Join the Wi-Fi<br />2. Scan with one phone per team<br />3. Pick a name and picture</p>
-          <p className="url">{base}</p>
-          <div className="faces">{view.teams.map((t) => <span key={t.id}><Avatar name={t.name} photo={t.photoHidden ? null : t.photo} size={48} />{t.name}</span>)}</div>
-        </div>
-      </div>
+      <h1>Scan to play</h1>
+      <Qr url={`${base}/`} size={size} />
+      <p className="url">{base}</p>
+      <p>Join the same Wi-Fi first.</p>
+      <div className="faces">{view.players.map((t) => <span key={t.id}><Avatar name={t.name} size={32} />{t.name}</span>)}</div>
       <footer>
-        <label>Network <select value={host} onChange={(e) => onHost(e.target.value)}>
-          {view.addresses.length === 0 && <option value="localhost">No network found</option>}
-          {view.addresses.map((a) => <option key={a.address} value={a.address}>{a.name} ({a.address})</option>)}
-        </select></label>
-        <label><input type="checkbox" checked={view.joinLocked} onChange={(e) => void run({ type: 'joinLock', locked: e.target.checked })} /> Stop new teams joining</label>
+        {view.addresses.length > 1 && host !== location.hostname && (
+          <label>Network <select value={host} onChange={(e) => onHost(e.target.value)}>
+            {view.addresses.map((a) => <option key={a.address} value={a.address}>{a.name} ({a.address})</option>)}
+          </select></label>
+        )}
+        <label><input type="checkbox" checked={view.joinLocked} onChange={(e) => void run({ type: 'joinLock', locked: e.target.checked })} /> Stop new players joining</label>
         <button className="btn brass" onClick={onClose}>Close</button>
       </footer>
     </div>
+  );
+}
+
+/** The host link carries the key, so it is only shown on request, never on the join screen. */
+export function HostLink({ base, view, open }: { base: string; view: AdminView; open?: boolean }) {
+  const [shown, setShown] = useState(!!open);
+  const url = `${base}/host#${view.key}`;
+  return (
+    <section className="card">
+      <h2>Host from {open ? 'your' : 'another'} phone</h2>
+      <p className="muted">Anyone who scans this can see the answers. Keep it to yourself. Your phone stays signed in after a restart.</p>
+      {shown ? <>
+        <div className="centre"><Qr url={url} size={Math.min(300, window.innerWidth - 80)} /></div>
+        <p className="url small">{url}</p>
+        {!open && <button className="btn" onClick={() => setShown(false)}>Hide</button>}
+      </> : <button className="btn" onClick={() => setShown(true)}>Show host QR code</button>}
+    </section>
   );
 }

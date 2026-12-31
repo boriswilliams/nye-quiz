@@ -6,10 +6,9 @@
   "scripts": {
     "build": "vite build --mode player && vite build --mode admin",
     "start": "tsx src/server/index.ts",
-    "quiz": "npm run build && npm start",
+    "quiz": "npm run build && tsx src/server/index.ts --open",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:e2e": "npm run build && tsx tests/e2e.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.0",
@@ -28,13 +27,8 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
-    "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "jpeg-js": "^0.4.4",
-    "jsqr": "^1.4.0",
-    "playwright": "^1.66.1",
-    "pngjs": "^7.0.0",
     "vitest": "^5.1.2"
   }
 }

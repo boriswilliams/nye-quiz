@@ -5,20 +5,20 @@ import type { GameState, Quiz } from '../shared/types';
 import { GameError } from './engine';
 
 export class Store {
-  readonly uploads: string;
   readonly images: string;
   readonly faces: string;
   private gameFile: string;
   private quizFile: string;
+  private keyFile: string;
   private savedQuiz = '';
 
   constructor(dataDir: string, contentDir: string) {
-    this.uploads = path.join(dataDir, 'uploads');
+    this.keyFile = path.join(dataDir, 'host-key.txt');
     this.images = path.join(contentDir, 'images');
     this.faces = path.join(contentDir, 'faces');
     this.gameFile = path.join(dataDir, 'game.json');
     this.quizFile = path.join(contentDir, 'questions.json');
-    for (const d of [this.uploads, this.images, this.faces]) fs.mkdirSync(d, { recursive: true });
+    for (const d of [dataDir, this.images, this.faces]) fs.mkdirSync(d, { recursive: true });
   }
 
   loadQuiz(): Quiz {
@@ -38,6 +38,16 @@ export class Store {
     return null;
   }
   saveGame(state: GameState) { this.write(this.gameFile, JSON.stringify(state)); }
+  /** The secret in the host link. Kept between runs, so the host's phone stays signed in after a restart. */
+  hostKey(): string {
+    try {
+      const key = fs.readFileSync(this.keyFile, 'utf8').trim();
+      if (/^[\w-]{16,}$/.test(key)) return key;
+    } catch { /* first run */ }
+    const key = randomBytes(12).toString('base64url');
+    fs.writeFileSync(this.keyFile, key);
+    return key;
+  }
   /** Keeps the finished game when a new one starts. */
   archiveGame() {
     if (!fs.existsSync(this.gameFile)) return;

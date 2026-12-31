@@ -6,7 +6,7 @@ import { useCountdown } from '../shared/useCountdown';
 
 export type UsePower = (power: Power, targetId: string | null, done: (error?: string) => void) => void;
 
-/** Bar along the bottom with everything the team has won. */
+/** Bar along the bottom with everything the player has won. */
 export function PowerBar({ view, onUse }: { view: PlayerView; onUse: UsePower }) {
   const [picking, setPicking] = useState<Power | null>(null);
   const [error, setError] = useState('');
@@ -37,7 +37,7 @@ export function PowerBar({ view, onUse }: { view: PlayerView; onUse: UsePower })
           <p><strong>{POWERS[current.power].name}.</strong> {POWERS[current.power].how}{view.timer && <strong className="left"> {time.seconds}s left</strong>}</p>
           {POWERS[current.power].attack
             ? <div className="victims">{view.targets.map((t) => (
-              <button key={t.id} disabled={t.taken} onClick={() => use(current.power, t.id)}><Avatar name={t.name} photo={t.photo} size={34} /><span>{t.name}{t.taken && <small>Already hit</small>}</span></button>))}</div>
+              <button key={t.id} disabled={!!t.blocked} onClick={() => use(current.power, t.id)}><Avatar name={t.name} size={34} /><span>{t.name}{t.blocked && <small>{t.blocked}</small>}</span></button>))}</div>
             : <button className="btn" onClick={() => use(current.power, null)}>Use it on this question</button>}
           <button className="btn plain" onClick={() => setPicking(null)}>Save it for later</button>
         </div>
@@ -60,13 +60,24 @@ export function PowerBar({ view, onUse }: { view: PlayerView; onUse: UsePower })
   );
 }
 
-/** Replaces the question for a team that has been hit. */
+/** Replaces the question for a player who has been hit. */
 export function Hit({ by }: { by: string }) {
   return (
     <main className="screen centre hit poo">
       <div className="splats" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i}>💩</i>)}</div>
       <h1>Oo smelly boy, you've got poo all over you!</h1>
       <p className="lead">{by} flicked it at you. You miss this question.</p>
+    </main>
+  );
+}
+
+/** Replaces the question for the player it's about. */
+export function SitOut() {
+  return (
+    <main className="screen centre">
+      <div className="emoji" aria-hidden="true">🙈</div>
+      <h1>This one's about you</h1>
+      <p className="lead">Sit tight while everyone else answers. You'll see how well they know you.</p>
     </main>
   );
 }

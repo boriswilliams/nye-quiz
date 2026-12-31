@@ -1,4 +1,4 @@
-import { PASS, WRONG_POINTS, type GameState, type Pick, type Power, type Question, type Quiz, type Round, type Team, type TeamRow } from '../shared/types';
+import { PASS, WRONG_POINTS, type GameState, type Pick, type Player, type PlayerRow, type Power, type Question, type Quiz, type Round } from '../shared/types';
 
 export const BASE_POINTS = 500;
 export const SPEED_POINTS = 500;
@@ -21,32 +21,32 @@ export function scoreAnswer(
   return { points: Math.round(total * (rules.double ? 2 : 1)) || 0, right };
 }
 
-/** The power-up another team has used on this team for this question. */
-export function hitOn(state: GameState, questionId: string, teamId: string) {
-  for (const by of state.teams)
+/** The power-up another player has used on this player for this question. */
+export function hitOn(state: GameState, questionId: string, playerId: string) {
+  for (const by of state.players)
     for (const p of by.powers)
-      if (p.used?.questionId === questionId && p.used.targetId === teamId) return { power: p.power, by };
+      if (p.used?.questionId === questionId && p.used.targetId === playerId) return { power: p.power, by };
   return null;
 }
-export const isUsing = (team: Team, power: Power, questionId: string) => team.powers.some((p) => p.power === power && p.used?.questionId === questionId);
+export const isUsing = (player: Player, power: Power, questionId: string) => player.powers.some((p) => p.power === power && p.used?.questionId === questionId);
+/** The question is about this player, so they don't answer it. */
+export const sitsOut = (player: Player, q: Question) => !!q.about && player.person === q.about;
 
-export function teamResult(state: GameState, round: Round, q: Question, team: Team) {
-  const doubled = isUsing(team, 'double', q.id), immune = isUsing(team, 'cold', q.id);
-  return { ...scoreAnswer(q, state.answers[q.id]?.[team.id], { double: doubled, penalty: round.penalty && !immune }), doubled, immune };
+export function playerResult(state: GameState, round: Round, q: Question, player: Player) {
+  const doubled = isUsing(player, 'double', q.id), immune = isUsing(player, 'cold', q.id);
+  return { ...scoreAnswer(q, state.answers[q.id]?.[player.id], { double: doubled, penalty: round.penalty && !immune }), doubled, immune };
 }
 
-export function roundPoints(state: GameState, round: Round, team: Team): number {
-  return round.questions.reduce((sum, q) => sum + (state.scored.includes(q.id) ? teamResult(state, round, q, team).points : 0), 0);
+export function roundPoints(state: GameState, round: Round, player: Player): number {
+  return round.questions.reduce((sum, q) => sum + (state.scored.includes(q.id) ? playerResult(state, round, q, player).points : 0), 0);
 }
-export function teamScore(state: GameState, quiz: Quiz, team: Team): number {
-  return team.adjustments.reduce((sum, a) => sum + a.delta, 0) + quiz.rounds.reduce((sum, r) => sum + roundPoints(state, r, team), 0);
+export function playerScore(state: GameState, quiz: Quiz, player: Player): number {
+  return player.adjustments.reduce((sum, a) => sum + a.delta, 0) + quiz.rounds.reduce((sum, r) => sum + roundPoints(state, r, player), 0);
 }
 
 /** Highest first. Equal scores share a rank. gained is worked out by the caller's rule. */
-export function leaderboard(state: GameState, quiz: Quiz, gained: (t: Team) => number = () => 0): TeamRow[] {
-  const rows = state.teams.map((t) => ({
-    id: t.id, name: t.name, photo: t.photoHidden ? null : t.photo, score: teamScore(state, quiz, t), rank: 0, gained: gained(t),
-  }));
+export function leaderboard(state: GameState, quiz: Quiz, gained: (p: Player) => number = () => 0): PlayerRow[] {
+  const rows = state.players.map((p) => ({ id: p.id, name: p.name, score: playerScore(state, quiz, p), rank: 0, gained: gained(p) }));
   rows.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   rows.forEach((r, i) => { r.rank = i > 0 && rows[i - 1].score === r.score ? rows[i - 1].rank : i + 1; });
   return rows;

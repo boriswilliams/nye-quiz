@@ -3,11 +3,11 @@ import { COLD_MAX, COLD_SECONDS, POWERS } from '../../shared/types';
 
 /** Shown only in the lobby. Mentions other power-ups without naming them. */
 const CARDS = [
-  { icon: '📱', title: 'Answer on this phone', text: "Tap your answer. You can change it until time's up or every team has answered. Then the result shows straight away." },
+  { icon: '📱', title: 'Answer on this phone', text: "Tap your answer. You can change it until time's up or everyone has answered. Then the result shows straight away." },
   { icon: '⏱️', title: 'Be quick', text: 'A right answer earns 500 points, plus up to 500 more for speed. You see the scores after every question.' },
-  { icon: '📸', title: 'Show your reaction', text: 'After each round, take a photo of how it went. Every team gets to see it.' },
+  { icon: '🙈', title: 'Questions about you', text: "Some questions are about one of you. If it's about you, you sit that one out." },
   { icon: '🎒', title: 'Using power-ups', text: 'Power-ups you win show at the bottom of your screen. Most work from the next round on. Choose while the screen says "Get ready", because once the question shows it is too late.' },
-  { icon: POWERS.cold.emoji, title: POWERS.cold.name, text: `Some random questions have one up for grabs. Be the first team with the right answer, in under ${COLD_SECONDS} seconds, to win it. ${POWERS.cold.how} You can win up to ${COLD_MAX}.` },
+  { icon: POWERS.cold.emoji, title: POWERS.cold.name, text: `Some random questions have one up for grabs. Be the first with the right answer, in under ${COLD_SECONDS} seconds, to win it. ${POWERS.cold.how} You can win up to ${COLD_MAX}.` },
   { icon: '🤫', title: 'There are others…', text: "You'll find out what they do when you get the chance to win one." },
 ];
 
