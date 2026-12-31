@@ -131,3 +131,41 @@ fieldset { border: 1.5px solid #d9c795; border-radius: 12px; padding: 10px; marg
 .wifi dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: baseline; }
 .wifi dt { font-size: .75em; font-weight: 700; color: #5f5a48; text-transform: uppercase; letter-spacing: .04em; }
 .wifi dd { margin: 0; font-weight: 800; font-size: 1.15em; overflow-wrap: anywhere; font-variant-ligatures: none; }
+
+/* ---- The police cold open at /intro ---- */
+.intro { position: fixed; inset: 0; overflow: hidden; background: #000; font-family: var(--body); }
+.intro > div:first-child, .intro-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-scene { filter: brightness(.3); transition: filter 1.5s; }
+.intro:not(.phase-dark) .intro-scene { filter: brightness(.75); }
+.intro.phase-open .intro-scene, .intro.phase-message .intro-scene, .intro.phase-flight .intro-scene { filter: brightness(1); }
+.intro-shake { animation: intro-shake .28s; }
+@keyframes intro-shake { 20% { transform: translate(-14px, 6px) rotate(-.4deg); } 45% { transform: translate(12px, -5px) rotate(.4deg); } 70% { transform: translate(-6px, 3px); } }
+.intro-glow { opacity: 0; }
+.intro:is(.phase-lights, .phase-shout, .phase-open, .phase-message, .phase-flight) .intro-glow { animation: intro-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes intro-pulse { from { opacity: .1; } to { opacity: .9; } }
+.intro-door { transform-box: fill-box; transform-origin: left center; transition: transform 1.6s cubic-bezier(.3,.1,.2,1); }
+.intro:is(.phase-open, .phase-message, .phase-flight) .intro-door { transform: scaleX(.1); }
+.intro-arm { transform-box: view-box; transform-origin: 865px 455px; animation: intro-knock .38s ease-in-out infinite; }
+.intro:is(.phase-message, .phase-flight) .intro-arm { animation: none; }
+@keyframes intro-knock { 50% { transform: rotate(14deg); } }
+.intro-bang { position: absolute; top: 6vh; width: 100%; text-align: center; font: 400 clamp(48px, 9vw, 150px)/1 var(--display); color: #fff; text-shadow: 0 6px 0 #000, 0 0 40px #000; animation: intro-pop .3s ease-out; }
+@keyframes intro-pop { from { transform: scale(1.6); opacity: 0; } }
+.intro-shout { position: absolute; top: 5vh; left: 50%; transform: translateX(-50%) rotate(-2deg); background: #fff; color: #111; border: 6px solid #111; border-radius: 30px; padding: .3em .8em; font: 400 clamp(40px, 6vw, 100px)/1.05 var(--display); white-space: nowrap; animation: intro-pop .3s ease-out; }
+.intro-chyron { position: absolute; left: 0; right: 0; bottom: 0; background: #0b2a7a; color: #fff; padding: 2vh 4vw 4vh; border-top: 8px solid #d7f03c; }
+.intro-chyron span { display: inline-block; background: #d7f03c; color: #0b2a7a; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; padding: .2em .6em; font-size: clamp(14px, 1.4vw, 24px); margin-bottom: 1.2vh; }
+.intro-chyron p { font-weight: 800; font-size: clamp(26px, 3.4vw, 60px); line-height: 1.2; min-height: 2.4em; }
+.intro-caret { display: inline-block; width: .5em; height: .9em; background: #d7f03c; margin-left: .1em; vertical-align: -.1em; animation: intro-blink 1s steps(2) infinite; }
+@keyframes intro-blink { 50% { opacity: 0; } }
+.intro-flight { position: absolute; top: 5vh; left: 0; display: flex; align-items: center; gap: .4em; font: 400 clamp(30px, 4vw, 70px)/1 var(--display); color: #fff; text-shadow: 0 4px 0 #000; white-space: nowrap; animation: intro-fly 7s linear forwards; }
+.intro-flight b { font-size: 1.6em; font-weight: 400; }
+@keyframes intro-fly { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+.intro-start { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 30px 50px; border: 4px solid var(--brass); border-radius: 20px; background: rgba(0,0,0,.75); color: #fff; font: 400 clamp(28px, 3vw, 54px)/1.1 var(--display); }
+.intro-start small { font: 700 20px var(--body); color: var(--brass); }
+@media (prefers-reduced-motion: reduce) {
+  .intro-shake, .intro-bang, .intro-shout, .intro-arm { animation: none; }
+  .intro:is(.phase-lights, .phase-shout, .phase-open, .phase-message, .phase-flight) .intro-glow { animation: none; opacity: .6; }
+}
+/* Blue light spilling into the room once the police are outside. */
+.intro::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 55%, rgba(61,123,255,.45), transparent 65%); mix-blend-mode: screen; }
+.intro:is(.phase-lights, .phase-shout, .phase-open, .phase-message, .phase-flight)::after { animation: intro-pulse 1.2s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .intro:is(.phase-lights, .phase-shout, .phase-open, .phase-message, .phase-flight)::after { animation: none; opacity: .5; } }

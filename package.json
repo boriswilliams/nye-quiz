@@ -8,7 +8,8 @@
     "start": "tsx src/server/index.ts",
     "quiz": "npm run build && tsx src/server/index.ts --open",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "intro": "node scripts/intro.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.0",

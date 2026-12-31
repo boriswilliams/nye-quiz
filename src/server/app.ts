@@ -39,7 +39,7 @@ export async function startApp(o: AppOptions) {
   app.use('/media/faces', express.static(store.faces, { index: false }));
   app.use('/host', express.static(path.join(dist, 'admin'), { index: false }));
   app.use(express.static(path.join(dist, 'player'), { index: false }));
-  app.get(['/host', '/screen'], page('admin'));
+  app.get(['/host', '/screen', '/intro'], page('admin'));
   app.get(['/', '/r/:code'], page('player'));
   app.post('/api/join', (req, res) => { res.json({ token: engine.join({ name: req.body?.name, joinId: req.body?.joinId }).token }); });
   app.post('/api/rejoin', (req, res) => { res.json({ token: engine.useRejoin(req.body?.code).token }); });
