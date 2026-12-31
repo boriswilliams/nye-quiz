@@ -38,7 +38,7 @@ If Windows asks about Node.js when you start the quiz, choose Allow. On Linux, i
 1. Connect the computer to the Wi-Fi everyone will use, and start the quiz.
 2. Sign in your phone with the host QR code.
 3. Scan the join QR code on the big screen with an iPhone and an Android phone. If they can't connect, the Wi-Fi probably stops devices talking to each other. Use your own router or a hotspot.
-4. Plug in speakers. The big screen plays the sound effects, and you play the music round songs.
+4. Plug in speakers. The big screen plays the sound effects.
 5. Turn off sleep on the computer.
 6. Delete the test game with **More > Start a new game**.
 
@@ -52,15 +52,18 @@ On the **Players** tab, set **Really** for each player to who they actually are 
 
 ### Rounds
 
-There are 9 rounds of 6 questions: General Knowledge, Jersey, Music, Guernsey, Locations, Sport, Danger Zone, Who Knows Who and Facesmash.
+There are 6 rounds of 6 questions: General Knowledge, Locations (Manchester), Kanye, Danger Zone, Big Hand Gang and Facesmash.
 
-**Who Knows Who** has placeholder questions, one about each of you. Write the real ones in the **Questions** tab before the party. Pick the question from the list, change the text and answers, and set **Who is it about?**. Any question in any round can be about someone.
+**Big Hand Gang** is the round about you lot. Each question is about one person, who sits it out and watches the others guess. The questions about Dylan and David are still placeholders, so write them in the **Questions** tab before the party: pick the question from the list, change the text and answers, and check **Who is it about?**. Any question in any round can be about someone.
+
+### Nobody knows paddle
+
+Like on QI, each player can play a **Nobody knows** paddle instead of answering, twice per game, in any round. It scores as a right answer when the question's answer is "nobody knows" (set that with **None of these** in the Questions tab), and counts as a wrong answer otherwise, so it loses 500 points in the Danger Zone. Changing your answer, or the host replaying the question, gives the paddle back. "Is Yash an illegal immigrant?" is a paddle question.
 
 - **You press Start** on your phone when everyone's in.
 - **Questions run themselves.** The result shows when everyone has answered or time runs out, then the scores for 5 seconds, then the next question. The big button moves on early.
-- **You press the big button** to start each round, to start the timer in the music round once the song is playing, and to move on from the round scores.
+- **You press the big button** to start each round, and to move on from the round scores.
 - **Your phone shows the answers**, so keep it to yourself. The big screen only shows the answer at the reveal.
-- **Music:** open the song with the YouTube or Spotify button. Have the songs ready beforehand, because adverts can interrupt.
 - **Pause** freezes the timer and covers every phone and the big screen. No one loses points for paused time.
 
 ### Scoring
@@ -71,11 +74,13 @@ A right answer earns 500 points plus up to 500 for speed. Each Facesmash name is
 
 Players choose them in the countdown before a question shows. Phones explain each one only when it can be won, apart from the cold plunge, which is in the tutorial.
 
+No round gives out poo flicks or 2x points at the moment. To bring one back, add `"power": "poo"` or `"power": "double"` to a round in `content/questions.json`. You can also give them out by hand in **Players**.
+
 | Power-up | How to win it | What it does |
 |---|---|---|
-| 💩 Poo flick | Each right answer in the Jersey round | Another player misses the question. A player can only be hit once per question |
-| ⚡ 2x points | Each right answer in the Guernsey round | Doubles your points for the question, including losses |
-| 🧊 Cold plunge | First right answer in under 10 seconds on 12 randomly chosen questions, up to 4 each | No points lost for a wrong answer in the Danger Zone |
+| 💩 Poo flick | Each right answer in a round with `"power": "poo"` | Another player misses the question. A player can only be hit once per question |
+| ⚡ 2x points | Each right answer in a round with `"power": "double"` | Doubles your points for the question, including losses |
+| 🧊 Cold plunge | First right answer in under 10 seconds on 3 random questions in each round before the Danger Zone, up to 4 each | No points lost for a wrong answer in the Danger Zone |
 
 Poo flicks and 2x points work from the round after they were won. A player hit by poo gets back any 2x or cold plunge they used on that question. Nobody can use a power-up on a question about themselves, or be hit by one.
 

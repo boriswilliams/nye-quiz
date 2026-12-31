@@ -126,479 +126,101 @@
       ]
     },
     {
-      "id": "jersey",
-      "title": "Jersey",
-      "emoji": "🐸",
-      "blurb": "How well do you know the other island?",
-      "power": "poo",
-      "questions": [
-        {
-          "id": "je1",
-          "kind": "choice",
-          "text": "What is the capital of Jersey?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "St Brelade",
-                "St Helier",
-                "St Aubin",
-                "Gorey"
-              ],
-              "correct": 1
-            }
-          ]
-        },
-        {
-          "id": "je2",
-          "kind": "choice",
-          "text": "Which potato is Jersey famous for?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "King Edward",
-                "Charlotte",
-                "Jersey Royal",
-                "Maris Piper"
-              ],
-              "correct": 2
-            }
-          ]
-        },
-        {
-          "id": "je3",
-          "kind": "choice",
-          "text": "Which castle overlooks Gorey harbour?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Fort Regent",
-                "Castle Cornet",
-                "Elizabeth Castle",
-                "Mont Orgueil"
-              ],
-              "correct": 3
-            }
-          ]
-        },
-        {
-          "id": "je4",
-          "kind": "choice",
-          "text": "Who founded Jersey Zoo?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Desmond Morris",
-                "Gerald Durrell",
-                "David Attenborough",
-                "Peter Scott"
-              ],
-              "correct": 1
-            }
-          ]
-        },
-        {
-          "id": "je5",
-          "kind": "choice",
-          "text": "Which TV detective series was set in Jersey?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Shoestring",
-                "Lovejoy",
-                "Wycliffe",
-                "Bergerac"
-              ],
-              "correct": 3
-            }
-          ]
-        },
-        {
-          "id": "je6",
-          "kind": "choice",
-          "text": "Which animal is a traditional nickname for Jersey people?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Lobster",
-                "Toad",
-                "Donkey",
-                "Seagull"
-              ],
-              "correct": 1
-            }
-          ],
-          "hostNote": "Crapaud, in Jèrriais."
-        }
-      ]
-    },
-    {
-      "id": "music",
-      "title": "Music",
-      "emoji": "🎵",
-      "blurb": "Listen to the song, then answer.",
-      "questions": [
-        {
-          "id": "mu1",
-          "kind": "choice",
-          "text": "Which band is this?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Oasis",
-                "The Verve",
-                "Blur",
-                "Pulp"
-              ],
-              "correct": 0
-            }
-          ],
-          "music": {
-            "title": "Don't Look Back in Anger",
-            "artist": "Oasis"
-          }
-        },
-        {
-          "id": "mu2",
-          "kind": "choice",
-          "text": "In which year did this song reach UK number 1?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "1979",
-                "1972",
-                "1976",
-                "1982"
-              ],
-              "correct": 2
-            }
-          ],
-          "music": {
-            "title": "Dancing Queen",
-            "artist": "ABBA"
-          }
-        },
-        {
-          "id": "mu3",
-          "kind": "choice",
-          "text": "Which Adele album is this song from?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "21",
-                "19",
-                "25",
-                "30"
-              ],
-              "correct": 0
-            }
-          ],
-          "music": {
-            "title": "Rolling in the Deep",
-            "artist": "Adele"
-          }
-        },
-        {
-          "id": "mu4",
-          "kind": "choice",
-          "text": "Which band is this?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "The Killers",
-                "Kings of Leon",
-                "Franz Ferdinand",
-                "Arctic Monkeys"
-              ],
-              "correct": 0
-            }
-          ],
-          "music": {
-            "title": "Mr. Brightside",
-            "artist": "The Killers"
-          }
-        },
-        {
-          "id": "mu5",
-          "kind": "choice",
-          "text": "Who is singing?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Neil Diamond",
-                "Barry Manilow",
-                "Elton John",
-                "Tom Jones"
-              ],
-              "correct": 0
-            }
-          ],
-          "music": {
-            "title": "Sweet Caroline",
-            "artist": "Neil Diamond"
-          },
-          "hostNote": "Play the original, not a cover."
-        },
-        {
-          "id": "mu6",
-          "kind": "choice",
-          "text": "Who sings on this Mark Ronson hit?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Justin Timberlake",
-                "CeeLo Green",
-                "Bruno Mars",
-                "Pharrell Williams"
-              ],
-              "correct": 2
-            }
-          ],
-          "music": {
-            "title": "Uptown Funk",
-            "artist": "Mark Ronson"
-          }
-        }
-      ]
-    },
-    {
-      "id": "guernsey",
-      "title": "Guernsey",
-      "emoji": "🐄",
-      "blurb": "Home advantage. No excuses.",
-      "power": "double",
-      "questions": [
-        {
-          "id": "gk5",
-          "kind": "choice",
-          "text": "Which French author lived in exile at Hauteville House in Guernsey?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Alexandre Dumas",
-                "Émile Zola",
-                "Victor Hugo",
-                "Jules Verne"
-              ],
-              "correct": 2
-            }
-          ],
-          "hostNote": "He worked on Les Misérables while living in Guernsey."
-        },
-        {
-          "id": "gk6",
-          "kind": "choice",
-          "text": "Which animal is a traditional nickname for Guernsey people?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Toad",
-                "Donkey",
-                "Crab",
-                "Goat"
-              ],
-              "correct": 1
-            }
-          ],
-          "hostNote": "Toads (crapauds) are Jersey people."
-        },
-        {
-          "id": "gu1",
-          "kind": "choice",
-          "text": "What colour are Guernsey post boxes?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Yellow",
-                "Blue",
-                "Green",
-                "Red"
-              ],
-              "correct": 1
-            }
-          ]
-        },
-        {
-          "id": "gu2",
-          "kind": "choice",
-          "text": "On which date does Guernsey celebrate Liberation Day?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "11 November",
-                "6 June",
-                "8 May",
-                "9 May"
-              ],
-              "correct": 3
-            }
-          ]
-        },
-        {
-          "id": "gu3",
-          "kind": "choice",
-          "text": "What is the name of the traditional Guernsey fruit bread?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Stollen",
-                "Barmbrack",
-                "Bara brith",
-                "Gâche"
-              ],
-              "correct": 3
-            }
-          ]
-        },
-        {
-          "id": "gu4",
-          "kind": "choice",
-          "text": "What is Guernsey's Little Chapel decorated with?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Driftwood",
-                "Gold leaf",
-                "Shells, pebbles and broken china",
-                "Old coins"
-              ],
-              "correct": 2
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "locations",
       "title": "Locations",
-      "emoji": "🌍",
-      "blurb": "Some with pictures, some without.",
+      "emoji": "🐝",
+      "blurb": "Manchester. Some with pictures, some without.",
       "questions": [
         {
           "id": "lo1",
           "kind": "choice",
-          "text": "Which Channel Islands landmark is this?",
+          "text": "Which Manchester building is this?",
           "seconds": 30,
           "parts": [
             {
               "label": "",
               "options": [
-                "Vale Castle",
-                "Mont Orgueil",
-                "Castle Cornet",
-                "Fort Grey"
+                "Manchester Cathedral",
+                "Manchester Town Hall",
+                "The Midland Hotel",
+                "Victoria Baths"
               ],
-              "correct": 2
+              "correct": 1
             }
           ],
-          "image": "e53830b5b10fc92db4da2ceb.jpg"
+          "image": "7baa219db0af2bdd331f17ba.jpg"
         },
         {
           "id": "lo2",
           "kind": "choice",
-          "text": "This sculpture stands in which town?",
+          "text": "What is this skyscraper on Deansgate called?",
           "seconds": 30,
           "parts": [
             {
               "label": "",
               "options": [
-                "Gateshead",
-                "Sunderland",
-                "Durham",
-                "Middlesbrough"
+                "Deansgate Square",
+                "CIS Tower",
+                "Beetham Tower",
+                "One Angel Square"
               ],
-              "correct": 0
+              "correct": 2
             }
           ],
-          "image": "64b8157be9a69cafa02bcf4f.jpg",
-          "hostNote": "It is the Angel of the North."
+          "image": "2c6d875b51242afedc6c710a.jpg",
+          "hostNote": "Also called the Hilton Tower."
         },
         {
           "id": "lo3",
           "kind": "choice",
-          "text": "This ancient building is in which country?",
+          "text": "This library is on which Manchester street?",
           "seconds": 30,
           "parts": [
             {
               "label": "",
               "options": [
-                "Turkey",
-                "Egypt",
-                "Morocco",
-                "Jordan"
+                "Oxford Road",
+                "Deansgate",
+                "Portland Street",
+                "King Street"
               ],
-              "correct": 3
+              "correct": 1
             }
           ],
-          "image": "946ab216e4be27678cf2b43f.jpg",
-          "hostNote": "It is the Treasury at Petra."
+          "image": "dd63ac84e7d7fa49d921e48a.jpg",
+          "hostNote": "The John Rylands Library."
         },
         {
           "id": "lo4",
           "kind": "choice",
-          "text": "Which island has La Coupée, a narrow ridge joining its two parts?",
+          "text": "Which street is the heart of Manchester's Gay Village?",
           "seconds": 30,
           "parts": [
             {
               "label": "",
               "options": [
-                "Jersey",
-                "Sark",
-                "Herm",
-                "Alderney"
+                "Canal Street",
+                "Oldham Street",
+                "Market Street",
+                "Deansgate"
               ],
-              "correct": 1
+              "correct": 0
             }
           ]
         },
         {
           "id": "lo5",
           "kind": "choice",
-          "text": "Which city is home to the Royal Mile?",
+          "text": "Which stadium is nicknamed the Theatre of Dreams?",
           "seconds": 30,
           "parts": [
             {
               "label": "",
               "options": [
-                "London",
-                "York",
-                "Edinburgh",
-                "Cardiff"
+                "Etihad Stadium",
+                "Maine Road",
+                "Old Trafford",
+                "AJ Bell Stadium"
               ],
               "correct": 2
             }
@@ -607,135 +229,134 @@
         {
           "id": "lo6",
           "kind": "choice",
-          "text": "What is the capital of Australia?",
+          "text": "Which is Manchester's busiest railway station?",
           "seconds": 30,
           "parts": [
             {
               "label": "",
               "options": [
-                "Canberra",
-                "Melbourne",
-                "Perth",
-                "Sydney"
+                "Victoria",
+                "Oxford Road",
+                "Deansgate",
+                "Piccadilly"
               ],
-              "correct": 0
+              "correct": 3
             }
           ]
         }
       ]
     },
     {
-      "id": "sport",
-      "title": "Sport",
-      "emoji": "⚽",
-      "blurb": "From Footes Lane to Wimbledon.",
+      "id": "kanye",
+      "title": "Kanye",
+      "emoji": "🐻",
+      "blurb": "Ye said what he said.",
       "questions": [
         {
-          "id": "sp1",
+          "id": "ky1",
           "kind": "choice",
-          "text": "Which Wimbledon title did Guernsey's Heather Watson win in 2016?",
+          "text": "What 2 words does Kanye live by?",
           "seconds": 30,
           "parts": [
             {
               "label": "",
               "options": [
-                "Women's singles",
-                "Girls' singles",
-                "Mixed doubles",
-                "Women's doubles"
-              ],
-              "correct": 2
-            }
-          ]
-        },
-        {
-          "id": "sp2",
-          "kind": "choice",
-          "text": "The Channel Islands compete for the Muratti Vase in which sport?",
-          "seconds": 30,
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Rugby",
-                "Football",
-                "Sailing",
-                "Cricket"
+                "Stay humble",
+                "Fuck you, pay me",
+                "Yeezy taught me",
+                "Love yourself"
               ],
               "correct": 1
             }
           ]
         },
         {
-          "id": "sp3",
+          "id": "ky2",
           "kind": "choice",
-          "text": "Who captained England when they won the 1966 World Cup?",
+          "text": "What two things did they forget about?",
           "seconds": 30,
           "parts": [
             {
               "label": "",
               "options": [
-                "Bobby Moore",
-                "Geoff Hurst",
-                "Gordon Banks",
-                "Bobby Charlton"
+                "His Grammys",
+                "His car keys",
+                "His black balls",
+                "His mum's birthday"
               ],
-              "correct": 0
+              "correct": 2
             }
           ]
         },
         {
-          "id": "sp4",
+          "id": "ky3",
           "kind": "choice",
-          "text": "What is the maximum standard break in snooker?",
+          "text": "What was Kanye's first album, released in 2004?",
           "seconds": 30,
           "parts": [
             {
               "label": "",
               "options": [
-                "155",
-                "180",
-                "140",
-                "147"
+                "Late Registration",
+                "Graduation",
+                "Yeezus",
+                "The College Dropout"
               ],
               "correct": 3
             }
-          ],
-          "hostNote": "155 is only possible with a free ball."
+          ]
         },
         {
-          "id": "sp5",
+          "id": "ky4",
           "kind": "choice",
-          "text": "How many players does each rugby union team have on the pitch?",
+          "text": "Who did Kanye interrupt on stage at the 2009 MTV VMAs?",
           "seconds": 30,
           "parts": [
             {
               "label": "",
               "options": [
-                "15",
-                "11",
-                "13",
-                "14"
+                "Beyoncé",
+                "Taylor Swift",
+                "Rihanna",
+                "Lady Gaga"
+              ],
+              "correct": 1
+            }
+          ]
+        },
+        {
+          "id": "ky5",
+          "kind": "choice",
+          "text": "What was the name of Kanye's party when he ran for US president in 2020?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "The Birthday Party",
+                "The Yeezy Party",
+                "The Ye Party",
+                "The Stronger Party"
               ],
               "correct": 0
             }
           ]
         },
         {
-          "id": "sp6",
+          "id": "ky6",
           "kind": "choice",
-          "text": "Which tennis Grand Slam is played on clay?",
+          "text": "What did Kanye legally change his name to in 2021?",
           "seconds": 30,
           "parts": [
             {
               "label": "",
               "options": [
-                "French Open",
-                "Australian Open",
-                "Wimbledon",
-                "US Open"
+                "Yeezy",
+                "Yeezus",
+                "Ye",
+                "Mr West"
               ],
-              "correct": 0
+              "correct": 2
             }
           ]
         }
@@ -860,117 +481,115 @@
       ]
     },
     {
-      "id": "mates",
-      "title": "Who Knows Who",
-      "emoji": "🕵️",
-      "blurb": "Every question is about one of you. If it's about you, sit it out.",
+      "id": "bhg",
+      "title": "Big Hand Gang",
+      "emoji": "🤚",
+      "blurb": "Every question is about one of you. If it's about you, you sit it out and watch.",
       "questions": [
         {
-          "id": "mates1",
+          "id": "bhg1",
+          "kind": "choice",
+          "text": "What day is Kojo named after?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Tuesday",
+                "Boxing Day",
+                "Kojo Day",
+                "Thursday"
+              ],
+              "correct": 0
+            }
+          ],
+          "about": "Kojo"
+        },
+        {
+          "id": "bhg2",
+          "kind": "choice",
+          "text": "Is Yash an illegal immigrant?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Yes",
+                "No"
+              ],
+              "correct": -2
+            }
+          ],
+          "about": "Yash",
+          "hostNote": "The answer is the Nobody knows paddle."
+        },
+        {
+          "id": "bhg3",
+          "kind": "choice",
+          "text": "What is Mikhail's bodycount?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "0, it timed out",
+                "8",
+                "17",
+                "21",
+                "23",
+                "Na that's gay"
+              ],
+              "correct": 0
+            }
+          ],
+          "about": "Mikhail"
+        },
+        {
+          "id": "bhg4",
+          "kind": "choice",
+          "text": "How many 'r's in Haris?",
+          "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "correct": 4
+            }
+          ],
+          "about": "Haris",
+          "explain": "Rage, Racism, Pakistarn, decent feller"
+        },
+        {
+          "id": "bhg5",
           "kind": "choice",
           "text": "Write a question about Dylan here",
           "seconds": 30,
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Answer A",
+                "Answer B",
+                "Answer C",
+                "Answer D"
+              ],
+              "correct": 0
+            }
+          ],
           "about": "Dylan",
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Answer A",
-                "Answer B",
-                "Answer C",
-                "Answer D"
-              ],
-              "correct": 0
-            }
-          ],
           "hostNote": "Placeholder. Write the real question in the Questions tab."
         },
         {
-          "id": "mates2",
-          "kind": "choice",
-          "text": "Write a question about Mikhail here",
-          "seconds": 30,
-          "about": "Mikhail",
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Answer A",
-                "Answer B",
-                "Answer C",
-                "Answer D"
-              ],
-              "correct": 0
-            }
-          ],
-          "hostNote": "Placeholder. Write the real question in the Questions tab."
-        },
-        {
-          "id": "mates3",
-          "kind": "choice",
-          "text": "Write a question about Kojo here",
-          "seconds": 30,
-          "about": "Kojo",
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Answer A",
-                "Answer B",
-                "Answer C",
-                "Answer D"
-              ],
-              "correct": 0
-            }
-          ],
-          "hostNote": "Placeholder. Write the real question in the Questions tab."
-        },
-        {
-          "id": "mates4",
-          "kind": "choice",
-          "text": "Write a question about Haris here",
-          "seconds": 30,
-          "about": "Haris",
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Answer A",
-                "Answer B",
-                "Answer C",
-                "Answer D"
-              ],
-              "correct": 0
-            }
-          ],
-          "hostNote": "Placeholder. Write the real question in the Questions tab."
-        },
-        {
-          "id": "mates5",
-          "kind": "choice",
-          "text": "Write a question about Yash here",
-          "seconds": 30,
-          "about": "Yash",
-          "parts": [
-            {
-              "label": "",
-              "options": [
-                "Answer A",
-                "Answer B",
-                "Answer C",
-                "Answer D"
-              ],
-              "correct": 0
-            }
-          ],
-          "hostNote": "Placeholder. Write the real question in the Questions tab."
-        },
-        {
-          "id": "mates6",
+          "id": "bhg6",
           "kind": "choice",
           "text": "Write a question about David here",
           "seconds": 30,
-          "about": "David",
           "parts": [
             {
               "label": "",
@@ -983,6 +602,7 @@
               "correct": 0
             }
           ],
+          "about": "David",
           "hostNote": "Placeholder. Write the real question in the Questions tab."
         }
       ]

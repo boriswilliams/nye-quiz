@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Engine } from '../src/server/engine';
 import { scoreAnswer } from '../src/server/scoring';
-import type { Quiz } from '../src/shared/types';
+import { NOBODY, type Quiz } from '../src/shared/types';
 
 const source = fs.readFileSync(new URL('../content/questions.json', import.meta.url), 'utf8');
 let quiz: Quiz, now: number, e: Engine, a: string, b: string;
@@ -67,7 +67,8 @@ describe('answers', () => {
     e.next(); expect(e.playerView(e.player(a)).question!.parts[0].correct).toBe(correct());
   });
   it('never sends song names or notes to phones', () => {
-    e.goto(2, 0); now += 600_000; e.tick();
+    quiz.rounds[1].questions[0].music = { title: "Don't Look Back in Anger", artist: 'Oasis' };
+    e.goto(1, 0); now += 600_000; e.tick();
     expect(e.state.stage).toBe('preview'); // Music waits for the host.
     e.next();
     const sent = JSON.stringify(e.playerView(e.player(a)));
@@ -192,17 +193,19 @@ describe('power-ups', () => {
   const held = (id: string) => view(id).powers.map((p) => [p.power, p.ready, p.waiting]);
   const danger = () => quiz.rounds.findIndex((r) => r.penalty);
 
-  it('gives poo for right Jersey answers, usable from the next round', () => {
+  it('gives poo for right answers in a poo round, usable from the next round', () => {
+    quiz.rounds[1].power = 'poo';
     e.goto(1, 0); e.next(); e.answer(a, e.question.id, 0, correct()); e.answer(b, e.question.id, 0, wrong()); e.next();
     expect(view(a).earned).toEqual(['poo']); expect(held(a)).toEqual([['poo', 0, 1]]); expect(held(b)).toEqual([]);
     e.next(); e.next(); expect(() => e.usePower(a, 'poo', b)).toThrow(/ready/);
     e.goto(2, 0); expect(held(a)).toEqual([['poo', 1, 0]]);
   });
-  it('gives 2x for right Guernsey answers', () => {
-    e.goto(3, 0); e.next(); e.answer(a, e.question.id, 0, correct()); e.next(); expect(view(a).earned).toEqual(['double']);
+  it('gives 2x for right answers in a 2x round', () => {
+    quiz.rounds[2].power = 'double';
+    e.goto(2, 0); e.next(); e.answer(a, e.question.id, 0, correct()); e.next(); expect(view(a).earned).toEqual(['double']);
   });
   it('poo hides the question, blocks answers, and returns the victim\'s 2x', () => {
-    e.goto(4, 0); e.state.coldQuestions = []; e.givePower(a, 'poo'); e.givePower(a, 'poo'); e.givePower(b, 'double');
+    e.goto(2, 0); e.state.coldQuestions = []; e.givePower(a, 'poo'); e.givePower(a, 'poo'); e.givePower(b, 'double');
     e.usePower(b, 'double', null); e.usePower(a, 'poo', b);
     expect(view(b).hit).toBeNull(); // A surprise until the question shows.
     expect(() => e.usePower(a, 'poo', b)).toThrow(/already/);
@@ -216,14 +219,14 @@ describe('power-ups', () => {
   });
   it('allows only one hit per player, never yourself, and only before the question', () => {
     const c = join('Gamma');
-    e.goto(4, 0); for (const t of [a, c]) e.givePower(t, 'poo');
+    e.goto(2, 0); for (const t of [a, c]) e.givePower(t, 'poo');
     expect(() => e.usePower(a, 'poo', a)).toThrow(/yourself/); expect(() => e.usePower(a, 'poo', 'nope')).toThrow();
     expect(() => e.usePower(a, 'constructor', b)).toThrow(/Unknown/);
     e.usePower(a, 'poo', b); expect(() => e.usePower(c, 'poo', b)).toThrow(/already hit/);
     e.next(); expect(() => e.usePower(c, 'poo', a)).toThrow(/Too late/);
   });
   it('2x doubles points for that question only', () => {
-    e.goto(4, 3); e.givePower(a, 'double'); e.usePower(a, 'double', null); e.next();
+    e.goto(2, 3); e.givePower(a, 'double'); e.usePower(a, 'double', null); e.next();
     e.answer(a, e.question.id, 0, correct()); e.next(); expect(score(a)).toBe(2000);
     e.next(); e.next(); e.next(); e.answer(a, e.question.id, 0, correct()); e.next(); expect(score(a)).toBe(3000);
   });
@@ -234,7 +237,7 @@ describe('power-ups', () => {
     e.goto(0, 0); e.next(); expect(() => e.answer(b, e.question.id, 0, -1)).toThrow(); // No passing elsewhere.
   });
   it('cold plunge only works where points can be lost, and stops the loss', () => {
-    e.goto(4, 0); e.givePower(a, 'cold'); expect(() => e.usePower(a, 'cold', null)).toThrow(/ready/);
+    e.goto(2, 0); e.givePower(a, 'cold'); expect(() => e.usePower(a, 'cold', null)).toThrow(/ready/);
     e.goto(danger(), 0); e.givePower(a, 'double');
     e.usePower(a, 'cold', null); e.usePower(a, 'double', null); e.next();
     expect(view(a).immune).toBe(true); expect(view(b).immune).toBe(false);
@@ -255,16 +258,18 @@ describe('power-ups', () => {
   });
   it('picks random cold questions only before the Danger Zone', () => {
     e.next(); const ids = e.state.coldQuestions;
-    expect(ids.length).toBe(12);
+    expect(ids.length).toBe(9);
     const allowed = quiz.rounds.slice(0, danger()).filter((r) => !r.power).flatMap((r) => r.questions.map((q) => q.id));
     expect(ids.every((x) => allowed.includes(x))).toBe(true);
   });
   it('dropping a question gives spent power-ups back and removes ones won', () => {
-    e.goto(3, 0); e.givePower(a, 'poo'); e.usePower(a, 'poo', b); e.next(); e.answer(a, e.question.id, 0, correct()); e.next();
+    quiz.rounds[2].power = 'double';
+    e.goto(2, 0); e.givePower(a, 'poo'); e.usePower(a, 'poo', b); e.next(); e.answer(a, e.question.id, 0, correct()); e.next();
     expect(held(a)).toEqual([['double', 0, 1]]);
     e.drop(); expect(held(a)).toEqual([['poo', 1, 0]]);
   });
   it('lets the host fix an answer after the reveal, including the power-up', () => {
+    quiz.rounds[1].power = 'poo';
     e.goto(1, 0); e.next(); e.next(); e.setPick(b, 0, correct()); expect(view(b).earned).toEqual(['poo']);
     e.setPick(b, 0, wrong()); expect(view(b).earned).toEqual([]);
   });
@@ -275,7 +280,7 @@ describe('power-ups', () => {
 });
 
 describe('questions about a player', () => {
-  const mates = () => quiz.rounds.findIndex((r) => r.id === 'mates');
+  const bhg = () => quiz.rounds.findIndex((r) => r.id === 'bhg');
   const view = (id: string) => e.playerView(e.player(id));
   const about = (id: string) => e.state.players.find((t) => t.id === id)!.person!;
 
@@ -286,24 +291,26 @@ describe('questions about a player', () => {
     e.assign(b, null); expect(e.player(b).person).toBeNull();
   });
   it('sits out the question about them, and does not wait for them', () => {
-    e.assign(a, 'Dylan'); e.goto(mates(), 0); expect(e.question.about).toBe(about(a));
+    e.assign(a, 'Kojo'); e.goto(bhg(), 0); expect(e.question.about).toBe(about(a));
     expect(view(a).sitOut).toBe(true); expect(view(b).sitOut).toBe(false);
     e.next();
-    expect(view(a).question).toMatchObject({ text: '', parts: [] }); expect(view(b).question!.text).not.toBe('');
+    expect(view(a).question!.text).toBe(e.question.text); // They watch it.
+    expect(view(a).crowd).toEqual({ answered: 0, playing: 1, right: null }); expect(view(b).crowd).toBeNull();
     expect(() => e.answer(a, e.question.id, 0, correct())).toThrow(/about you/);
     e.answer(b, e.question.id, 0, correct()); e.tick(); expect(e.state.stage).toBe('reveal');
+    expect(view(a).crowd).toEqual({ answered: 1, playing: 1, right: 1 });
     expect(view(a).question!.parts[0].correct).toBe(correct()); expect(score(a)).toBe(0);
-    e.goto(mates(), 1); expect(view(a).sitOut).toBe(false); // That one is about Mikhail.
+    e.goto(bhg(), 1); expect(view(a).sitOut).toBe(false); // That one is about Yash.
   });
   it('blocks power-ups on and by the player it is about', () => {
-    e.assign(a, 'Dylan'); e.goto(mates(), 0); e.givePower(a, 'double'); e.givePower(b, 'poo');
+    e.assign(a, 'Kojo'); e.goto(bhg(), 0); e.givePower(a, 'double'); e.givePower(b, 'poo');
     expect(view(a).powers[0].ready).toBe(0);
     expect(() => e.usePower(a, 'double', null)).toThrow(/about you/);
     expect(view(b).targets).toEqual([{ id: a, name: 'Alpha', blocked: 'Sitting this one out' }]);
     expect(() => e.usePower(b, 'poo', a)).toThrow(/sitting/);
   });
   it('lets everyone play when nobody is that person, and saves who a question is about', () => {
-    e.goto(mates(), 0); expect([view(a).sitOut, view(b).sitOut]).toEqual([false, false]);
+    e.goto(bhg(), 0); expect([view(a).sitOut, view(b).sitOut]).toEqual([false, false]);
     const q = structuredClone(quiz.rounds[0].questions[1]);
     e.saveQuestion(0, 1, { ...q, about: 'Kojo' }); expect(quiz.rounds[0].questions[1].about).toBe('Kojo');
     expect(() => e.saveQuestion(0, 1, { ...q, about: 'Bob' })).toThrow(/not in the quiz/);
@@ -311,24 +318,50 @@ describe('questions about a player', () => {
   });
 });
 
+describe('the nobody knows paddle', () => {
+  const view = (id: string) => e.playerView(e.player(id));
+  const yash = () => { const r = quiz.rounds.findIndex((x) => x.id === 'bhg'); e.goto(r, 1); e.next(); };
+
+  it('scores only when nobody knows is the answer', () => {
+    yash(); expect(e.question.parts[0].correct).toBe(NOBODY);
+    e.answer(a, e.question.id, 0, NOBODY); e.answer(b, e.question.id, 0, 0); e.next();
+    expect([score(a), score(b)]).toEqual([1000, 0]); expect(view(a).result!.right).toEqual([true]);
+    e.goto(0, 0); e.next(); e.answer(a, e.question.id, 0, NOBODY); e.next(); expect(score(a)).toBe(1000);
+  });
+  it('allows two a game, gives one back if changed or replayed, and loses points in the Danger Zone', () => {
+    e.goto(0, 0); e.next(); e.answer(a, e.question.id, 0, NOBODY); expect(view(a).paddles).toBe(1);
+    e.answer(a, e.question.id, 0, 0); expect(view(a).paddles).toBe(2); // Changed their mind.
+    e.answer(a, e.question.id, 0, NOBODY); e.next();
+    e.goto(0, 1); e.next(); e.answer(a, e.question.id, 0, NOBODY); e.next(); expect(view(a).paddles).toBe(0);
+    e.goto(0, 2); e.next(); expect(() => e.answer(a, e.question.id, 0, NOBODY)).toThrow(/used your 2/);
+    e.goto(0, 1); expect(view(a).paddles).toBe(1); // Jumping back clears that question.
+    e.goto(quiz.rounds.findIndex((r) => r.penalty), 0); e.next(); e.answer(a, e.question.id, 0, NOBODY); e.next();
+    expect(score(a)).toBe(-500);
+  });
+  it('shows the explanation only with the answer', () => {
+    e.goto(quiz.rounds.findIndex((x) => x.id === 'bhg'), 3); e.next();
+    expect(view(a).question!.explain).toBeUndefined(); e.next(); expect(view(a).question!.explain).toMatch(/decent feller/);
+  });
+});
+
 describe('full game', () => {
   it('plays every round through to the final scores', () => {
     const seen: Record<string, number> = {};
     for (let i = 0; i < 500 && e.state.stage !== 'final'; i++) { e.next(); seen[e.state.stage] = (seen[e.state.stage] ?? 0) + 1; }
-    expect(seen).toEqual({ roundIntro: 9, preview: 54, open: 54, reveal: 54, scores: 45, standings: 9, final: 1 });
+    expect(seen).toEqual({ roundIntro: 6, preview: 36, open: 36, reveal: 36, scores: 30, standings: 6, final: 1 });
   });
 });
 
 describe('questions file', () => {
   it('is complete', () => {
-    expect(quiz.rounds.map((r) => r.questions.length)).toEqual([6, 6, 6, 6, 6, 6, 6, 6, 6]);
+    expect(quiz.rounds.map((r) => r.questions.length)).toEqual([6, 6, 6, 6, 6, 6]);
     expect(quiz.people).toEqual(['Dylan', 'Mikhail', 'Kojo', 'Haris', 'Yash', 'David']);
     const all = quiz.rounds.flatMap((r) => r.questions);
-    expect(new Set(all.map((q) => q.id)).size).toBe(54);
+    expect(new Set(all.map((q) => q.id)).size).toBe(36);
     for (const q of all) {
       if (q.about) expect(quiz.people).toContain(q.about);
       expect(q.parts.length).toBe(q.kind === 'smash' ? 2 : 1);
-      for (const p of q.parts) { expect(new Set(p.options).size).toBe(4); expect(p.options[p.correct]).toBeTruthy(); }
+      for (const p of q.parts) { expect(new Set(p.options).size).toBe(p.options.length); expect(p.correct === NOBODY || !!p.options[p.correct]).toBe(true); }
       if (q.image) expect(fs.existsSync(new URL(`../content/images/${q.image}`, import.meta.url)), q.image).toBe(true);
     }
   });
