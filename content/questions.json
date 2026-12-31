@@ -1,5 +1,13 @@
 {
   "title": "Pub Quiz",
+  "people": [
+    "Dylan",
+    "Mikhail",
+    "Kojo",
+    "Haris",
+    "Yash",
+    "David"
+  ],
   "rounds": [
     {
       "id": "general",
@@ -848,6 +856,134 @@
               "correct": 1
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "mates",
+      "title": "Who Knows Who",
+      "emoji": "🕵️",
+      "blurb": "Every question is about one of you. If it's about you, sit it out.",
+      "questions": [
+        {
+          "id": "mates1",
+          "kind": "choice",
+          "text": "Write a question about Dylan here",
+          "seconds": 30,
+          "about": "Dylan",
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Answer A",
+                "Answer B",
+                "Answer C",
+                "Answer D"
+              ],
+              "correct": 0
+            }
+          ],
+          "hostNote": "Placeholder. Write the real question in the Questions tab."
+        },
+        {
+          "id": "mates2",
+          "kind": "choice",
+          "text": "Write a question about Mikhail here",
+          "seconds": 30,
+          "about": "Mikhail",
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Answer A",
+                "Answer B",
+                "Answer C",
+                "Answer D"
+              ],
+              "correct": 0
+            }
+          ],
+          "hostNote": "Placeholder. Write the real question in the Questions tab."
+        },
+        {
+          "id": "mates3",
+          "kind": "choice",
+          "text": "Write a question about Kojo here",
+          "seconds": 30,
+          "about": "Kojo",
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Answer A",
+                "Answer B",
+                "Answer C",
+                "Answer D"
+              ],
+              "correct": 0
+            }
+          ],
+          "hostNote": "Placeholder. Write the real question in the Questions tab."
+        },
+        {
+          "id": "mates4",
+          "kind": "choice",
+          "text": "Write a question about Haris here",
+          "seconds": 30,
+          "about": "Haris",
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Answer A",
+                "Answer B",
+                "Answer C",
+                "Answer D"
+              ],
+              "correct": 0
+            }
+          ],
+          "hostNote": "Placeholder. Write the real question in the Questions tab."
+        },
+        {
+          "id": "mates5",
+          "kind": "choice",
+          "text": "Write a question about Yash here",
+          "seconds": 30,
+          "about": "Yash",
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Answer A",
+                "Answer B",
+                "Answer C",
+                "Answer D"
+              ],
+              "correct": 0
+            }
+          ],
+          "hostNote": "Placeholder. Write the real question in the Questions tab."
+        },
+        {
+          "id": "mates6",
+          "kind": "choice",
+          "text": "Write a question about David here",
+          "seconds": 30,
+          "about": "David",
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Answer A",
+                "Answer B",
+                "Answer C",
+                "Answer D"
+              ],
+              "correct": 0
+            }
+          ],
+          "hostNote": "Placeholder. Write the real question in the Questions tab."
         }
       ]
     },
