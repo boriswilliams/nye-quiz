@@ -54,7 +54,7 @@ On the **Players** tab, set **Really** for each player to who they actually are 
 
 There are 6 rounds of 6 questions: General Knowledge, Locations (Manchester), Kanye, Danger Zone, Big Hand Gang and Facesmash.
 
-**Big Hand Gang** is the round about you lot. Each question is about one person, who sits it out and watches the others guess. The questions about Dylan and David are still placeholders, so write them in the **Questions** tab before the party: pick the question from the list, change the text and answers, and check **Who is it about?**. Any question in any round can be about someone.
+**Big Hand Gang** is the round about you lot. Each question is about one person, who sits it out and watches the others guess. To change one, pick it in the **Questions** tab, edit the text and answers, and check **Who is it about?**. Any question in any round can be about someone.
 
 ### Nobody knows paddle
 
@@ -80,9 +80,10 @@ No round gives out poo flicks or 2x points at the moment. To bring one back, add
 |---|---|---|
 | 💩 Poo flick | Each right answer in a round with `"power": "poo"` | Another player misses the question. A player can only be hit once per question |
 | ⚡ 2x points | Each right answer in a round with `"power": "double"` | Doubles your points for the question, including losses |
+| 🤝 Friendship | Each right answer in Big Hand Gang | You and a player you pick both get double points. It stacks: if two people pick you, or you pick someone who picks you, it's 4x. With 2x on top it doubles again |
 | 🧊 Cold plunge | First right answer in under 10 seconds on 3 random questions in each round before the Danger Zone, up to 4 each | No points lost for a wrong answer in the Danger Zone |
 
-Poo flicks and 2x points work from the round after they were won. A player hit by poo gets back any 2x or cold plunge they used on that question. Nobody can use a power-up on a question about themselves, or be hit by one.
+Poo flicks, 2x points and friendships work from the round after they were won, so friendships from Big Hand Gang are for Facesmash. A player hit by poo gets back any 2x or cold plunge they used on that question. Nobody can use a power-up on a question about themselves, or be hit by one.
 
 ## If something goes wrong
 

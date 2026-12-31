@@ -568,44 +568,43 @@
         {
           "id": "bhg5",
           "kind": "choice",
-          "text": "Write a question about Dylan here",
+          "text": "What does Dylan think of?",
           "seconds": 30,
+          "about": "Dylan",
           "parts": [
             {
               "label": "",
               "options": [
-                "Answer A",
-                "Answer B",
-                "Answer C",
-                "Answer D"
+                "mm chocolate",
+                "t l a",
+                "queens",
+                "t b y"
               ],
-              "correct": 0
+              "correct": 1
             }
-          ],
-          "about": "Dylan",
-          "hostNote": "Placeholder. Write the real question in the Questions tab."
+          ]
         },
         {
           "id": "bhg6",
           "kind": "choice",
-          "text": "Write a question about David here",
+          "text": "What field does David usually work in?",
           "seconds": 30,
+          "about": "David",
           "parts": [
             {
               "label": "",
               "options": [
-                "Answer A",
-                "Answer B",
-                "Answer C",
-                "Answer D"
+                "Engineering",
+                "Healthcare",
+                "Drug dealing",
+                "Law"
               ],
-              "correct": 0
+              "correct": 1
             }
-          ],
-          "about": "David",
-          "hostNote": "Placeholder. Write the real question in the Questions tab."
+          ]
         }
-      ]
+      ],
+      "power": "friend"
     },
     {
       "id": "facesmash",
