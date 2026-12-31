@@ -5,7 +5,8 @@
     "Mikhail",
     "Kojo",
     "Haris",
-    "Yash"
+    "Yash",
+    "Joel"
   ],
   "rounds": [
     {
@@ -580,6 +581,25 @@
                 "they're better young"
               ],
               "correct": 1
+            }
+          ]
+        },
+        {
+          "id": "bhg7",
+          "kind": "choice",
+          "text": "Who is Joel's favourite pornstar?",
+          "seconds": 30,
+          "about": "Joel",
+          "parts": [
+            {
+              "label": "",
+              "options": [
+                "Lily Phillips",
+                "Mia Khalifa",
+                "Bonnie Blue",
+                "Johnny Sins"
+              ],
+              "correct": 2
             }
           ]
         }
