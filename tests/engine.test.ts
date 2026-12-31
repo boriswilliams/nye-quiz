@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Engine } from '../src/server/engine';
-import { scoreAnswer } from '../src/server/scoring';
+import { hitOn, scoreAnswer } from '../src/server/scoring';
 import { NOBODY, type Quiz } from '../src/shared/types';
 
 const source = fs.readFileSync(new URL('../content/questions.json', import.meta.url), 'utf8');
@@ -306,7 +306,7 @@ describe('questions about a player', () => {
     e.assign(a, 'Kojo'); e.goto(bhg(), 0); e.givePower(a, 'double'); e.givePower(b, 'poo');
     expect(view(a).powers[0].ready).toBe(0);
     expect(() => e.usePower(a, 'double', null)).toThrow(/about you/);
-    expect(view(b).targets).toEqual([{ id: a, name: 'Alpha', blocked: 'Sitting this one out' }]);
+    expect(view(b).targets).toEqual([{ id: a, name: 'Alpha', blocked: { poo: 'Sitting this one out', friend: 'Sitting this one out' } }]);
     expect(() => e.usePower(b, 'poo', a)).toThrow(/sitting/);
   });
   it('lets everyone play when nobody is that person, and saves who a question is about', () => {
@@ -315,6 +315,33 @@ describe('questions about a player', () => {
     e.saveQuestion(0, 1, { ...q, about: 'Kojo' }); expect(quiz.rounds[0].questions[1].about).toBe('Kojo');
     expect(() => e.saveQuestion(0, 1, { ...q, about: 'Bob' })).toThrow(/not in the quiz/);
     e.saveQuestion(0, 1, { ...q, about: '' }); expect(quiz.rounds[0].questions[1].about).toBeUndefined();
+  });
+});
+
+describe('friendship', () => {
+  const view = (id: string) => e.playerView(e.player(id));
+  it('is won in Big Hand Gang', () => {
+    e.goto(quiz.rounds.findIndex((r) => r.id === 'bhg'), 0); e.next();
+    e.answer(a, e.question.id, 0, correct()); e.next(); expect(view(a).earned).toEqual(['friend']);
+  });
+  it('doubles you and your friend, and stacks when two people pick you', () => {
+    const c = join('Gamma');
+    e.goto(0, 0); for (const t of [a, c]) e.givePower(t, 'friend');
+    e.usePower(a, 'friend', b);
+    expect(view(b).friends).toEqual([]); // A surprise until the question shows.
+    e.usePower(c, 'friend', b); expect(() => e.usePower(c, 'friend', a)).toThrow(/already used/);
+    e.next();
+    expect(view(b).friends.sort()).toEqual(['Alpha', 'Gamma']); expect(view(b).multiplier).toBe(4); expect(view(a).multiplier).toBe(2);
+    for (const t of [a, b, c]) e.answer(t, e.question.id, 0, correct()); e.next();
+    expect([score(a), score(b), score(c)]).toEqual([2000, 4000, 2000]);
+    expect(e.state.players.every((t) => !hitOn(e.state, e.question.id, t.id))).toBe(true); // A friend is not an attack.
+  });
+  it('stacks with 2x, cannot pick yourself or someone sitting out', () => {
+    e.assign(b, 'Kojo'); e.goto(quiz.rounds.findIndex((r) => r.id === 'bhg'), 0);
+    e.givePower(a, 'friend'); expect(() => e.usePower(a, 'friend', a)).toThrow(/yourself/);
+    expect(() => e.usePower(a, 'friend', b)).toThrow(/sitting/);
+    e.goto(0, 0); e.givePower(a, 'double'); e.usePower(a, 'double', null); e.usePower(a, 'friend', b); e.next();
+    expect([view(a).multiplier, view(b).multiplier]).toEqual([4, 2]);
   });
 });
 

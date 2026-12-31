@@ -174,7 +174,7 @@ function QuestionScreen({ view, answer }: { view: PlayerView; answer: AnswerFn }
   else if (open) status = done ? (passed ? 'Passed. Tap an answer to change your mind.' : paddled ? 'Nobody knows! Tap an answer to change your mind.' : 'Answer in. Tap to change it.') : q.parts.length > 1 ? 'Pick one name for each half.' : 'Tap your answer.';
   else {
     const right = view.result!.right.filter(Boolean).length, n = view.result!.points;
-    const gain = `${n > 0 ? '+' : ''}${points(n)}${view.result!.doubled && n ? ' with 2x' : ''}`;
+    const gain = `${n > 0 ? '+' : ''}${points(n)}${view.result!.multiplier > 1 && n ? ` with ${view.result!.multiplier}x` : ''}`;
     status = view.hit ? "Covered in poo, so no answer this time"
       : right === q.parts.length ? `Correct! ${gain}` : right ? `Half right! ${gain}`
       : passed ? 'You passed' : nobodyRight ? 'Nobody knows! You needed the paddle' : picks.some((p) => p !== null) ? (n < 0 ? `Wrong! ${gain}` : view.result!.immune ? 'Wrong, but your cold plunge saved you' : 'Not this time') : 'No answer';
@@ -214,6 +214,7 @@ function QuestionScreen({ view, answer }: { view: PlayerView; answer: AnswerFn }
               </div>
             ))}
           </div>
+          {view.friends.length > 0 && !view.hit && <p className="tag mine">{POWERS.friend.emoji} Friends with {view.friends.join(' and ')}, so this one counts {view.multiplier}x</p>}
           {open && view.immune && <p className="tag">{POWERS.cold.emoji} You're protected, so have a guess. A wrong answer costs nothing.</p>}
           {open && view.round!.penalty && !view.immune && (
             <button className={`option pass ${passed ? 'mine' : ''}`} aria-pressed={passed} disabled={view.paused || out} onClick={() => q.parts.forEach((_, p) => choose(p, PASS))}>Pass, no points lost</button>

@@ -4,7 +4,7 @@ import {
   type AdminPlayer, type AdminView, type GameState, type Player, type PlayerView, type Power, type Question, type Quiz, type Round,
   type Stage, type TimerView,
 } from '../shared/types';
-import { hitOn, isUsing, leaderboard, playerResult, roundPoints, sitsOut, speedFraction } from './scoring';
+import { friendsOf, hitOn, isUsing, leaderboard, multiplierFor, playerResult, roundPoints, sitsOut, speedFraction } from './scoring';
 
 export const REVEAL_SECONDS = 6;
 /** Extra reading time when someone wins a power-up. */
@@ -273,10 +273,11 @@ export class Engine {
         this.give(first.t, 'cold', q.id);
     }
   }
-  /** Why a power-up can't be thrown at this player right now, if it can't. */
-  private blocked(target: Player): string | null {
+  /** Why a power-up can't be aimed at this player right now, if it can't. */
+  private blocked(target: Player, power: Power): string | null {
     const q = this.question;
-    return hitOn(this.state, q.id, target.id) ? 'Already hit' : sitsOut(target, q) ? 'Sitting this one out' : null;
+    if (sitsOut(target, q)) return 'Sitting this one out';
+    return POWERS[power].attack && hitOn(this.state, q.id, target.id) ? 'Already hit' : null;
   }
   usePower(playerId: string, power: unknown, targetId: unknown) {
     const s = this.state, t = this.player(playerId);
@@ -290,10 +291,10 @@ export class Engine {
     const held = this.usable(t).find((p) => p.power === power);
     if (!held) throw new GameError("You don't have that power-up ready.");
     let target: Player | null = null;
-    if (info.attack) {
+    if (info.target) {
       target = this.player(String(targetId));
       if (target === t) throw new GameError("You can't pick yourself.");
-      const why = this.blocked(target);
+      const why = this.blocked(target, power as Power);
       if (why) throw new GameError(`${target.name}: ${why.toLowerCase()}. Pick someone else.`);
     }
     held.used = { questionId: q.id, targetId: target?.id ?? null };
@@ -496,6 +497,8 @@ export class Engine {
       timer: this.timerView(),
       picks: q.parts.map((_, i) => picks?.[i]?.option ?? null),
       result: revealed ? playerResult(s, round, q, player) : null,
+      friends: s.stage === 'open' || revealed ? friendsOf(s, q.id, player).map((t) => t.name) : [],
+      multiplier: s.stage === 'open' || revealed ? multiplierFor(s, q.id, player) : 1,
       hit: found && { power: found.power, by: found.by.name },
       powers: (Object.keys(POWERS) as Power[]).map((power) => ({
         power, ready: usable.filter((p) => p.power === power).length,
@@ -503,7 +506,11 @@ export class Engine {
         armed: armed(power),
       })).filter((p) => p.ready || p.waiting || p.armed),
       targets: s.stage === 'preview' && usable.length ? board.filter((r) => r.id !== player.id)
-        .map((r) => ({ id: r.id, name: r.name, blocked: this.blocked(this.player(r.id)) })) : [],
+        .map((r) => {
+          const blocked: Partial<Record<Power, string>> = {};
+          for (const k of Object.keys(POWERS) as Power[]) { const why = POWERS[k].target && this.blocked(this.player(r.id), k); if (why) blocked[k] = why; }
+          return { id: r.id, name: r.name, blocked };
+        }) : [],
       earned: revealed ? this.earnedOn(player, q.id).map((p) => p.power) : [],
       top: s.stage === 'scores' ? this.best(questionPoints, player) : s.stage === 'standings' ? this.best(thisRound, player) : null,
       players: board,
@@ -518,7 +525,7 @@ export class Engine {
       const picks = s.answers[q.id]?.[t.id];
       const hit = this.inQuestion ? hitOn(s, q.id, t.id) : null;
       return {
-        ...r, powers: t.powers, hit: hit && { power: hit.power, by: hit.by.name }, doubled: isUsing(t, 'double', q.id), immune: isUsing(t, 'cold', q.id),
+        ...r, powers: t.powers, hit: hit && { power: hit.power, by: hit.by.name }, multiplier: multiplierFor(s, q.id, t), immune: isUsing(t, 'cold', q.id),
         sitOut: sitsOut(t, q), connected: connected.has(t.id), person: t.person, rejoinCode: t.rejoinCode, adjustments: t.adjustments,
         picks: q.parts.map((_, i) => picks?.[i]?.option ?? null),
         lastPoints: s.scored.includes(q.id) ? playerResult(s, this.round, q, t).points : null,

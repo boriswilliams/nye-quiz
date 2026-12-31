@@ -21,7 +21,7 @@ export function Players({ view, base }: { view: AdminView; base: string }) {
             <button className="player" aria-expanded={openId === t.id} onClick={() => setOpenId(openId === t.id ? null : t.id)}>
               <b>{t.rank}</b><Avatar name={t.name} size={36} />
               <span className="pname">{t.name}<small className={t.connected ? '' : 'off'}>{t.connected ? 'Online' : 'Offline'}{inQuestion ? ` · ${t.sitOut ? 'sitting out' : t.picks.every((p) => p !== null) ? 'answered' : 'no answer yet'}` : ''}</small>
-                {(t.hit || t.doubled || t.immune) && <small>{t.hit && `${POWERS[t.hit.power].emoji} from ${t.hit.by} `}{t.doubled && '⚡ 2x active '}{t.immune && '🧊 protected'}</small>}
+                {(t.hit || t.multiplier > 1 || t.immune) && <small>{t.hit && `${POWERS[t.hit.power].emoji} from ${t.hit.by} `}{t.multiplier > 1 && `${t.multiplier}x points `}{t.immune && '🧊 protected'}</small>}
                 {t.powers.some((p) => !p.used) && <small>{(Object.keys(POWERS) as Power[]).map((k) => [k, t.powers.filter((p) => p.power === k && !p.used).length] as const).filter(([, n]) => n).map(([k, n]) => `${POWERS[k].emoji}×${n}`).join('  ')}</small>}
               </span>
               <em>{t.score.toLocaleString('en-GB')}{t.lastPoints !== null && (view.stage === 'reveal' || view.stage === 'scores') && <small>{t.lastPoints >= 0 ? '+' : ''}{t.lastPoints}</small>}</em>

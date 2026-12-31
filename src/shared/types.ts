@@ -21,7 +21,7 @@ export interface Question {
   /** Shown with the answer. */
   explain?: string;
 }
-export type Power = 'poo' | 'cold' | 'double';
+export type Power = 'poo' | 'cold' | 'double' | 'friend';
 export interface Round {
   id: string; title: string; emoji: string; blurb: string; questions: Question[];
   /** Every correct answer in this round earns this power-up. */
@@ -113,13 +113,17 @@ export interface PlayerView {
   preload?: string;
   timer: TimerView | null;
   picks: (number | null)[];
-  result: { points: number; right: boolean[]; doubled: boolean; immune: boolean } | null;
+  result: { points: number; right: boolean[]; multiplier: number; immune: boolean } | null;
+  /** Who you share a friendship with on this question, either way round. Sent once the question shows. */
+  friends: string[];
+  /** What your points on this question are multiplied by, from 2x and friendships. */
+  multiplier: number;
   /** What another player did to you on this question. */
   hit: { power: Power; by: string } | null;
   /** Power-ups in hand. ready ones work now, waiting ones from the next round. */
   powers: { power: Power; ready: number; waiting: number; armed: string | null }[];
-  /** Who you can use a power-up on. Only sent while choosing. blocked says why someone can't be picked. */
-  targets: { id: string; name: string; blocked: string | null }[];
+  /** Who you can use a power-up on. Only sent while choosing. blocked says why someone can't be picked for each power-up. */
+  targets: { id: string; name: string; blocked: Partial<Record<Power, string>> }[];
   /** Power-ups won on this question. */
   earned: Power[];
   /** Best on the last question (scores) or in the round (standings). */
@@ -130,7 +134,7 @@ export interface PlayerView {
 export interface AdminPlayer extends PlayerRow {
   connected: boolean; person: string | null; rejoinCode: string | null;
   adjustments: Adjustment[]; picks: (number | null)[]; lastPoints: number | null;
-  powers: HeldPower[]; hit: { power: Power; by: string } | null; doubled: boolean; immune: boolean; sitOut: boolean;
+  powers: HeldPower[]; hit: { power: Power; by: string } | null; multiplier: number; immune: boolean; sitOut: boolean;
 }
 export interface NetAddress { name: string; address: string }
 export interface AdminView {
@@ -164,10 +168,12 @@ export type AdminCommand =
 export interface CommandResult { ok: boolean; error?: string; name?: string }
 export const MAX_NAME = 24;
 
-export const POWERS: Record<Power, { name: string; emoji: string; how: string; attack: boolean }> = {
-  poo: { name: 'Poo flick', emoji: '💩', attack: true, how: 'Flick poo at another player. They miss the whole next question.' },
-  cold: { name: 'Cold plunge', emoji: '🧊', attack: false, how: 'Protects you on a question where wrong answers lose points. Get it wrong and you lose nothing.' },
-  double: { name: '2x points', emoji: '⚡', attack: false, how: 'Doubles your points on the next question.' },
+/** attack: aimed at someone else, to hurt them. target: you pick another player. */
+export const POWERS: Record<Power, { name: string; emoji: string; how: string; attack: boolean; target: boolean }> = {
+  poo: { name: 'Poo flick', emoji: '💩', attack: true, target: true, how: 'Flick poo at another player. They miss the whole next question.' },
+  cold: { name: 'Cold plunge', emoji: '🧊', attack: false, target: false, how: 'Protects you on a question where wrong answers lose points. Get it wrong and you lose nothing.' },
+  double: { name: '2x points', emoji: '⚡', attack: false, target: false, how: 'Doubles your points on the next question.' },
+  friend: { name: 'Friendship', emoji: '🤝', attack: false, target: true, how: 'Pick a friend. You both get double points on the next question. It stacks, so if two people pick you it is 4x.' },
 };
 export const COLD_MAX = 4;
 export const COLD_SECONDS = 10;

@@ -35,9 +35,11 @@ export function PowerBar({ view, onUse }: { view: PlayerView; onUse: UsePower })
       {choosing && current && current.ready > 0 && !current.armed && (
         <div className="picker">
           <p><strong>{POWERS[current.power].name}.</strong> {POWERS[current.power].how}{view.timer && <strong className="left"> {time.seconds}s left</strong>}</p>
-          {POWERS[current.power].attack
-            ? <div className="victims">{view.targets.map((t) => (
-              <button key={t.id} disabled={!!t.blocked} onClick={() => use(current.power, t.id)}><Avatar name={t.name} size={34} /><span>{t.name}{t.blocked && <small>{t.blocked}</small>}</span></button>))}</div>
+          {POWERS[current.power].target
+            ? <div className="victims">{view.targets.map((t) => {
+              const why = t.blocked[current.power];
+              return <button key={t.id} disabled={!!why} onClick={() => use(current.power, t.id)}><Avatar name={t.name} size={34} /><span>{t.name}{why && <small>{why}</small>}</span></button>;
+            })}</div>
             : <button className="btn" onClick={() => use(current.power, null)}>Use it on this question</button>}
           <button className="btn plain" onClick={() => setPicking(null)}>Save it for later</button>
         </div>
