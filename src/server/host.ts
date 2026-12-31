@@ -34,7 +34,7 @@ export function hostSockets(server: http.Server, engine: Engine, store: Store, p
   io.use((socket, next) => next(socket.handshake.auth?.key === key || isLocal(socket.request) ? undefined : new Error('wrong key')));
 
   let phones = 0;
-  const view = (): AdminView => ({ ...engine.adminView(connected()), addresses: lanAddresses(), port: port(), key, hostPhones: phones });
+  const view = (): AdminView => ({ ...engine.adminView(connected()), addresses: lanAddresses(), port: port(), key, hostPhones: phones, wifi: store.wifi() });
   const broadcast = () => io.emit('view', view());
 
   function run(c: AdminCommand): CommandResult {

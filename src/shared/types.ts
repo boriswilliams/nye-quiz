@@ -146,7 +146,10 @@ export interface AdminView {
   key: string;
   /** Host screens open on phones, not the quiz computer. The big screen offers the host QR code until there is one. */
   hostPhones: number;
+  /** From wifi.json, which is kept out of git. */
+  wifi: Wifi | null;
 }
+export interface Wifi { name: string; password: string }
 
 export type AdminCommand =
   | { type: 'next' } | { type: 'pause' } | { type: 'resume' } | { type: 'addTime'; seconds: number }

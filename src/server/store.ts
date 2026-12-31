@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { GameState, Quiz } from '../shared/types';
+import type { GameState, Quiz, Wifi } from '../shared/types';
 import { GameError } from './engine';
 
 export class Store {
@@ -10,9 +10,11 @@ export class Store {
   private gameFile: string;
   private quizFile: string;
   private keyFile: string;
+  private wifiFile: string;
   private savedQuiz = '';
 
-  constructor(dataDir: string, contentDir: string) {
+  constructor(dataDir: string, contentDir: string, wifiFile: string) {
+    this.wifiFile = wifiFile;
     this.keyFile = path.join(dataDir, 'host-key.txt');
     this.images = path.join(contentDir, 'images');
     this.faces = path.join(contentDir, 'faces');
@@ -38,6 +40,13 @@ export class Store {
     return null;
   }
   saveGame(state: GameState) { this.write(this.gameFile, JSON.stringify(state)); }
+  /** Read every time, so editing wifi.json shows up without a restart. Missing or broken means none. */
+  wifi(): Wifi | null {
+    try {
+      const w = JSON.parse(fs.readFileSync(this.wifiFile, 'utf8'));
+      return typeof w?.name === 'string' && w.name.trim() ? { name: w.name, password: typeof w.password === 'string' ? w.password : '' } : null;
+    } catch { return null; }
+  }
   /** The secret in the host link. Kept between runs, so the host's phone stays signed in after a restart. */
   hostKey(): string {
     try {

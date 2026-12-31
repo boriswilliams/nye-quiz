@@ -517,7 +517,7 @@ export class Engine {
     };
   }
 
-  adminView(connected: Set<string>): Omit<AdminView, 'addresses' | 'port' | 'key' | 'hostPhones'> {
+  adminView(connected: Set<string>): Omit<AdminView, 'addresses' | 'port' | 'key' | 'hostPhones' | 'wifi'> {
     const s = this.state;
     const q = this.question;
     const players: AdminPlayer[] = leaderboard(s, this.quiz).map((r) => {

@@ -15,6 +15,10 @@ Before anyone arrives, scan the small **Host only** QR code in the corner of the
 
 The host screen has four tabs: **Live** runs the quiz, **Players** matches up players, **Questions** edits questions, and **More** has the log and **Start a new game**.
 
+### Show the Wi-Fi details
+
+Copy `wifi.example.json` to `wifi.json` next to it and put in your Wi-Fi name and password. The big screen and the join QR screen on your phone then show them, with a QR code that joins the network when scanned. git ignores `wifi.json`, so the password never gets committed. Changes show up within 10 seconds, without a restart.
+
 ## Set up once on Windows: let phones through the firewall
 
 Open PowerShell **as administrator** and run:

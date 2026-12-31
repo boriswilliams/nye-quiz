@@ -126,3 +126,8 @@ fieldset { border: 1.5px solid #d9c795; border-radius: 12px; padding: 10px; marg
 .big li.paddle b { background: var(--brass); font-family: var(--body); }
 .big-explain { font-size: 1.5em; font-weight: 800; background: var(--cream); color: var(--ink); border-radius: .6em; padding: .5em 1em; align-self: center; }
 .form label.line { flex-direction: row; align-items: center; font-weight: 600; }
+.wifi { display: flex; align-items: center; gap: 16px; background: var(--cream); color: var(--ink); border-radius: 14px; padding: 12px 16px; text-align: left; align-self: flex-start; }
+.join-panel .wifi { align-self: center; }
+.wifi dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: baseline; }
+.wifi dt { font-size: .75em; font-weight: 700; color: #5f5a48; text-transform: uppercase; letter-spacing: .04em; }
+.wifi dd { margin: 0; font-weight: 800; font-size: 1.15em; overflow-wrap: anywhere; font-variant-ligatures: none; }

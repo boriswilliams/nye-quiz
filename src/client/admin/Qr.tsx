@@ -11,11 +11,12 @@ const LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
   </svg>`);
 
 /** Funky but scannable: dark dots on cream, high error correction, small logo. */
-export function Qr({ url, size }: { url: string; size: number }) {
+/** plain leaves out the logo, which small codes full of data can't spare room for. */
+export function Qr({ url, size, label, plain }: { url: string; size: number; label?: string; plain?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const qr = new QRCodeStyling({
-      width: size, height: size, type: 'canvas', data: url, margin: Math.round(size * 0.06), image: LOGO,
+      width: size, height: size, type: 'canvas', data: url, margin: Math.round(size * 0.06), image: plain ? undefined : LOGO,
       qrOptions: { errorCorrectionLevel: 'H' },
       imageOptions: { imageSize: 0.32, margin: Math.round(size * 0.008), hideBackgroundDots: true },
       backgroundOptions: { color: '#fff5dc' },
@@ -27,6 +28,6 @@ export function Qr({ url, size }: { url: string; size: number }) {
     const el = box.current!;
     el.replaceChildren();
     qr.append(el);
-  }, [url, size]);
-  return <div className="qr" ref={box} role="img" aria-label={`QR code for ${url}`} style={{ width: size, height: size }} />;
+  }, [url, size, plain]);
+  return <div className="qr" ref={box} role="img" aria-label={label ?? `QR code for ${url}`} style={{ width: size, height: size }} />;
 }

@@ -11,7 +11,7 @@ export interface AppOptions { root: string; distDir?: string; dataDir?: string; 
 
 /** One web server: phones play at /, the host runs the quiz at /host, and the computer shows /screen to the room. */
 export async function startApp(o: AppOptions) {
-  const store = new Store(o.dataDir ?? path.join(o.root, 'data'), o.contentDir ?? path.join(o.root, 'content'));
+  const store = new Store(o.dataDir ?? path.join(o.root, 'data'), o.contentDir ?? path.join(o.root, 'content'), path.join(o.root, 'wifi.json'));
   const quiz = store.loadQuiz();
   const saved = store.loadGame();
   if (saved && saved.version !== STATE_VERSION) store.archiveGame();

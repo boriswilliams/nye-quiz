@@ -5,6 +5,7 @@ import { MuteButton, play } from '../shared/sfx';
 import { useCountdown } from '../shared/useCountdown';
 import { socket } from './api';
 import { Qr } from './Qr';
+import { WifiCard } from './Wifi';
 
 /**
  * The quiz computer's big screen, for the whole room. It gets the host's data,
@@ -57,6 +58,7 @@ function Stage({ view, base }: { view: AdminView; base: string }) {
         <div className="big-side">
           <h1>{view.quiz.title}</h1>
           <p className="big-lead">Join the Wi-Fi, scan the code and pick a name.</p>
+          {view.wifi && <WifiCard wifi={view.wifi} size={Math.round(Math.min(window.innerHeight * 0.18, 180))} />}
           <p className="big-count"><b>{view.players.length}</b>/{expected} players joined</p>
           <ul className="big-names">{view.players.map((t) => <li key={t.id}><Avatar name={t.name} size={44} />{t.name}</li>)}</ul>
         </div>

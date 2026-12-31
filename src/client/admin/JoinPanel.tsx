@@ -3,6 +3,7 @@ import type { AdminView } from '../../shared/types';
 import { Avatar } from '../shared/Avatar';
 import { useRun } from './api';
 import { Qr } from './Qr';
+import { WifiCard } from './Wifi';
 
 const fit = () => Math.round(Math.max(220, Math.min(window.innerWidth - 48, window.innerHeight - 260, 560)));
 
@@ -22,7 +23,7 @@ export function JoinPanel({ view, base, host, onHost, onClose }: { view: AdminVi
       <h1>Scan to play</h1>
       <Qr url={`${base}/`} size={size} />
       <p className="url">{base}</p>
-      <p>Join the same Wi-Fi first.</p>
+      {view.wifi ? <WifiCard wifi={view.wifi} size={120} /> : <p>Join the same Wi-Fi first.</p>}
       <div className="faces">{view.players.map((t) => <span key={t.id}><Avatar name={t.name} size={32} />{t.name}</span>)}</div>
       <footer>
         {view.addresses.length > 1 && host !== location.hostname && (
