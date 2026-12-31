@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { PlayerView } from '../../shared/types';
+import { PASS, type PlayerView } from '../../shared/types';
 import { play } from '../shared/sfx';
 
 /** Plays a sound when the game moves on, but not when the page first loads or reconnects. */
@@ -18,7 +18,7 @@ export function useSounds(view: PlayerView | null) {
       case 'reveal':
         if (view.earned.length) return play('power');
         if (view.hit) return;
-        return play(view.result!.points > 0 ? 'correct' : view.picks.some((p) => p !== null && p >= 0) ? 'wrong' : 'reveal');
+        return play(view.result!.points > 0 ? 'correct' : view.picks.some((p) => p !== null && p !== PASS) ? 'wrong' : 'reveal');
       case 'scores': return play(view.top?.me ? 'fanfare' : 'scores');
       case 'standings': return play(view.top?.me ? 'fanfare' : 'scores');
       case 'final': return play('fanfare');

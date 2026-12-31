@@ -1,4 +1,4 @@
-import { COLD_SECONDS, PASS, POWERS, type AdminView, type Stage } from '../../shared/types';
+import { COLD_SECONDS, NOBODY, PASS, POWERS, type AdminView, type Stage } from '../../shared/types';
 import { useCountdown } from '../shared/useCountdown';
 import { useRun } from './api';
 
@@ -84,6 +84,7 @@ export function Live({ view, base, onPlayers }: { view: AdminView; base: string;
             </div>
           )}
           {q.hostNote && <p className="note">{q.hostNote}</p>}
+          {q.explain && <p className="note">Shown with the answer: {q.explain}</p>}
           <div className="qrow">
             {q.image && <img src={`/media/images/${q.image}`} alt="Question picture" />}
             {q.parts.map((p, pi) => (
@@ -94,6 +95,9 @@ export function Live({ view, base, onPlayers }: { view: AdminView; base: string;
                     <span>{i === p.correct ? '✓ ' : ''}{o}</span><em>{view.players.filter((t) => t.picks[pi] === i).length}</em>
                   </li>
                 ))}
+                <li className={p.correct === NOBODY ? 'correct' : ''}>
+                  <span>{p.correct === NOBODY ? '✓ ' : ''}🏓 Nobody knows paddle</span><em>{view.players.filter((t) => t.picks[pi] === NOBODY).length}</em>
+                </li>
               </ul>
             ))}
           </div>

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { COLD_MAX, COLD_SECONDS, PASS, POWERS, WRONG_POINTS, type PlayerRow, type PlayerView, type Power } from '../../shared/types';
+import { COLD_MAX, COLD_SECONDS, MAX_PADDLES, NOBODY, PASS, POWERS, WRONG_POINTS, type PlayerRow, type PlayerView, type Power } from '../../shared/types';
 import { Avatar } from '../shared/Avatar';
 import { MuteButton, play } from '../shared/sfx';
 import { useCountdown } from '../shared/useCountdown';
 import { Join } from './Join';
-import { Hit, PowerBar, SitOut } from './Powers';
+import { Hit, PowerBar } from './Powers';
 import { post, token, useGame } from './session';
 import { Tutorial } from './Tutorial';
 import { useSounds } from './useSounds';
@@ -101,7 +101,6 @@ function Stage({ view, answer }: { view: PlayerView; answer: AnswerFn }) {
     case 'preview': return <Preview view={view} />;
     case 'open': case 'reveal':
       if (view.stage === 'open' && view.hit) return <Hit by={view.hit.by} />;
-      if (view.stage === 'open' && view.sitOut) return <SitOut />;
       return <QuestionScreen key={question!.id} view={view} answer={answer} />;
     case 'scores': return <Board view={view} title="Scores" />;
     case 'standings': return <Board view={view} title={`After round ${round!.number}`} />;
@@ -168,13 +167,17 @@ function QuestionScreen({ view, answer }: { view: PlayerView; answer: AnswerFn }
   const done = picks.every((p) => p !== null);
   let status = '';
   const passed = picks.some((p) => p === PASS);
-  if (open) status = done ? (passed ? 'Passed. Tap an answer to change your mind.' : 'Answer in. Tap to change it.') : q.parts.length > 1 ? 'Pick one name for each half.' : 'Tap your answer.';
+  const paddled = picks.some((p) => p === NOBODY);
+  const nobodyRight = q.parts.some((p) => p.correct === NOBODY);
+  const out = view.sitOut;
+  if (out) status = '';
+  else if (open) status = done ? (passed ? 'Passed. Tap an answer to change your mind.' : paddled ? 'Nobody knows! Tap an answer to change your mind.' : 'Answer in. Tap to change it.') : q.parts.length > 1 ? 'Pick one name for each half.' : 'Tap your answer.';
   else {
     const right = view.result!.right.filter(Boolean).length, n = view.result!.points;
     const gain = `${n > 0 ? '+' : ''}${points(n)}${view.result!.doubled && n ? ' with 2x' : ''}`;
-    status = view.hit ? "Covered in poo, so no answer this time" : view.sitOut ? "This one was about you"
+    status = view.hit ? "Covered in poo, so no answer this time"
       : right === q.parts.length ? `Correct! ${gain}` : right ? `Half right! ${gain}`
-      : passed ? 'You passed' : picks.some((p) => p !== null) ? (n < 0 ? `Wrong! ${gain}` : view.result!.immune ? 'Wrong, but your cold plunge saved you' : 'Not this time') : 'No answer';
+      : passed ? 'You passed' : nobodyRight ? 'Nobody knows! You needed the paddle' : picks.some((p) => p !== null) ? (n < 0 ? `Wrong! ${gain}` : view.result!.immune ? 'Wrong, but your cold plunge saved you' : 'Not this time') : 'No answer';
   }
 
   return (
@@ -190,7 +193,9 @@ function QuestionScreen({ view, answer }: { view: PlayerView; answer: AnswerFn }
           {q.image && <img className="qimage" src={`/media/images/${q.image}`} alt="Question picture" />}
         </div>
         <div className="answers">
-          <p className={`status ${revealed ? (view.result!.points > 0 ? 'good' : 'bad') : ''}`} role="status">{status}</p>
+          {out && <SitOutCard view={view} />}
+          {q.explain && <p className="tag explain">{q.explain}</p>}
+          {status && <p className={`status ${revealed ? (view.result!.points > 0 ? 'good' : 'bad') : ''}`} role="status">{status}</p>}
           {error && <p className="error" role="alert">{error}</p>}
           {view.earned.map((p) => <PowerCard key={p} power={p} lead="You've won a" />)}
           <div className={q.parts.length > 1 ? 'halves' : ''}>
@@ -199,9 +204,9 @@ function QuestionScreen({ view, answer }: { view: PlayerView; answer: AnswerFn }
                 {part.label && <h3>{part.label}</h3>}
                 {part.options.map((o, i) => {
                   const mine = picks[p] === i;
-                  const mark = revealed ? (part.correct === i ? 'right' : mine ? 'wrong' : 'faded') : mine ? 'mine' : '';
+                  const mark = revealed ? (part.correct === i ? 'right' : mine ? 'wrong' : 'faded') : mine ? 'mine' : out ? 'faded' : '';
                   return (
-                    <button key={i} className={`option ${mark}`} aria-pressed={mine} disabled={!open || view.paused} onClick={() => choose(p, i)}>
+                    <button key={i} className={`option ${mark}`} aria-pressed={mine} disabled={!open || view.paused || out} onClick={() => choose(p, i)}>
                       <b aria-hidden="true">{mark === 'right' ? '✓' : mark === 'wrong' ? '✗' : 'ABCDEF'[i]}</b><span>{o}</span>
                     </button>
                   );
@@ -211,11 +216,33 @@ function QuestionScreen({ view, answer }: { view: PlayerView; answer: AnswerFn }
           </div>
           {open && view.immune && <p className="tag">{POWERS.cold.emoji} You're protected, so have a guess. A wrong answer costs nothing.</p>}
           {open && view.round!.penalty && !view.immune && (
-            <button className={`option pass ${passed ? 'mine' : ''}`} aria-pressed={passed} disabled={view.paused} onClick={() => q.parts.forEach((_, p) => choose(p, PASS))}>Pass, no points lost</button>
+            <button className={`option pass ${passed ? 'mine' : ''}`} aria-pressed={passed} disabled={view.paused || out} onClick={() => q.parts.forEach((_, p) => choose(p, PASS))}>Pass, no points lost</button>
           )}
+          {/* The paddle, shown while it can be played, and at the reveal when it was the answer or was played. */}
+          {!out && ((open && (view.paddles > 0 || paddled)) || (revealed && (nobodyRight || paddled))) && (
+            <button className={`option paddle ${revealed ? (nobodyRight ? 'right' : 'wrong') : paddled ? 'mine' : ''}`} aria-pressed={paddled}
+              disabled={!open || view.paused} onClick={() => q.parts.forEach((_, p) => choose(p, NOBODY))}>
+              <b aria-hidden="true">🏓</b><span>Nobody knows<small>{open ? `${view.paddles} of ${MAX_PADDLES} left this game` : nobodyRight ? 'That was the answer!' : 'Not this time'}</small></span>
+            </button>
+          )}
+          {revealed && out && nobodyRight && <p className="tag">🏓 The answer was Nobody knows!</p>}
         </div>
       </div>
     </main>
+  );
+}
+
+/** Shown to the player a question is about, instead of the buttons doing anything. */
+function SitOutCard({ view }: { view: PlayerView }) {
+  const c = view.crowd;
+  return (
+    <div className="sitout">
+      <i aria-hidden="true">🙈</i>
+      <div>
+        <h3>This one's about you</h3>
+        <p>{!c ? 'Sit back and watch.' : c.right === null ? `Sit back and watch. ${c.answered} of ${c.playing} have answered.` : `${c.right} of ${c.playing} got it right.`}</p>
+      </div>
+    </div>
   );
 }
 

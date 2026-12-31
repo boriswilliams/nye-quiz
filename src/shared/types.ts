@@ -1,6 +1,6 @@
 export type Stage = 'lobby' | 'roundIntro' | 'preview' | 'open' | 'reveal' | 'scores' | 'standings' | 'final';
 
-/** One thing to pick. Normal questions have one part, Facesmash has two (left and right). */
+/** One thing to pick. Normal questions have one part, Facesmash has two (left and right). correct can be NOBODY. */
 export interface Part { label: string; options: string[]; correct: number }
 
 /** Placement of one face photo inside the Facesmash collage. x/y are fractions of the canvas. */
@@ -18,6 +18,8 @@ export interface Question {
   faces?: { left: FaceAdjust; right: FaceAdjust };
   /** One of the quiz's people. Whoever is assigned to them sits this question out. */
   about?: string;
+  /** Shown with the answer. */
+  explain?: string;
 }
 export type Power = 'poo' | 'cold' | 'double';
 export interface Round {
@@ -33,6 +35,9 @@ export interface Quiz { title: string; people: string[]; rounds: Round[] }
 /** option is PASS when a player chose not to answer. speed runs from 1 (instant) to 0 (at or after the question's normal time). */
 export interface Pick { option: number; speed: number }
 export const PASS = -1;
+/** The QI "nobody knows" paddle. It scores when a question's correct answer is NOBODY, and counts as wrong otherwise. */
+export const NOBODY = -2;
+export const MAX_PADDLES = 2;
 export interface Adjustment { at: number; delta: number; reason: string }
 
 export interface HeldPower {
@@ -93,11 +98,15 @@ export interface PlayerView {
   immune: boolean;
   /** The current question is about this player, so they can't answer it. */
   sitOut: boolean;
+  /** How the others are doing, for the player sitting out. right is only known from the reveal. */
+  crowd: { answered: number; playing: number; right: number | null } | null;
+  /** Nobody knows paddles left this game. */
+  paddles: number;
   me: PlayerRow;
   round: { number: number; total: number; title: string; emoji: string; blurb: string; power: Power | null; penalty: boolean } | null;
   question: {
     id: string; number: number; total: number; kind: Question['kind'];
-    text: string; image?: string; isMusic: boolean; cold: boolean;
+    text: string; image?: string; isMusic: boolean; cold: boolean; explain?: string;
     /** correct is only present from the reveal onwards. */
     parts: { label: string; options: string[]; correct?: number }[];
   } | null;

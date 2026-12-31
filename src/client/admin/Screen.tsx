@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PASS, POWERS, type AdminView } from '../../shared/types';
+import { NOBODY, PASS, POWERS, type AdminView } from '../../shared/types';
 import { Avatar } from '../shared/Avatar';
 import { MuteButton, play } from '../shared/sfx';
 import { useCountdown } from '../shared/useCountdown';
@@ -71,14 +71,20 @@ function Stage({ view, base }: { view: AdminView; base: string }) {
         {round.power && <p className="big-tag">{POWERS[round.power].emoji} Every right answer wins {POWERS[round.power].name}</p>}
       </main>
     );
-    case 'preview': return (
-      <main className="big-centre">
-        <p className="big-eyebrow">{round.title}</p>
-        <h1>Question {view.questionIndex + 1}</h1>
-        <p className="big-lead">{q.music ? 'Listen up! The song is about to play.' : 'Get ready…'}</p>
-        <Clock view={view} />
-      </main>
-    );
+    case 'preview': {
+      const out = view.players.filter((t) => t.sitOut);
+      return (
+        <main className="big-centre">
+          <p className="big-eyebrow">{round.title}</p>
+          <h1>Question {view.questionIndex + 1}</h1>
+          {q.about ? <>
+            <p className="big-about">🙈 This one's about <b>{q.about}</b></p>
+            <p className="big-lead">{out.length ? `${out.map((t) => t.name).join(' and ')} sits it out. Let's see how well you know them.` : 'Everyone plays this one.'}</p>
+          </> : <p className="big-lead">{q.music ? 'Listen up! The song is about to play.' : 'Get ready…'}</p>}
+          <Clock view={view} />
+        </main>
+      );
+    }
     case 'open': case 'reveal': return <QuestionBig view={view} />;
     case 'scores': return <Board view={view} title="Scores" />;
     case 'standings': return <Board view={view} title={`After round ${view.roundIndex + 1}`} />;
@@ -108,11 +114,13 @@ function QuestionBig({ view }: { view: AdminView }) {
       </header>
       {!revealed && <div className="big-bar"><i style={{ transform: `scaleX(${time.fraction})` }} /></div>}
       <h1>{q.text}</h1>
-      {out.length > 0 && <p className="big-tag">🙈 {out.map((t) => t.name).join(' and ')} sits this one out</p>}
+      {q.about && <p className="big-about small">🙈 About <b>{q.about}</b>{out.length > 0 && ` · ${out.map((t) => t.name).join(' and ')} can't answer`}</p>}
       <div className={`big-body ${q.image ? 'has-image' : ''}`}>
         {q.image && <img src={`/media/images/${q.image}`} alt="" />}
         <div className={q.parts.length > 1 ? 'big-halves' : 'big-opts'}>
-          {q.parts.map((p, pi) => (
+          {q.parts.map((p, pi) => {
+            const paddles = view.players.filter((t) => t.picks[pi] === NOBODY).length;
+            return (
             <ol key={pi}>
               {p.label && <li className="big-label">{p.label}</li>}
               {p.options.map((o, i) => {
@@ -124,10 +132,15 @@ function QuestionBig({ view }: { view: AdminView }) {
                   </li>
                 );
               })}
+              {revealed && (p.correct === NOBODY || paddles > 0) && (
+                <li className={`paddle ${p.correct === NOBODY ? 'right' : 'faded'}`}><b>🏓</b><span>Nobody knows!</span><em>{paddles}</em></li>
+              )}
             </ol>
-          ))}
+            );
+          })}
         </div>
       </div>
+      {revealed && q.explain && <p className="big-explain">{q.explain}</p>}
       {revealed && round.penalty && <p className="big-tag">{view.players.filter((t) => t.picks.includes(PASS)).length} passed</p>}
     </main>
   );

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import {
-  COLD_MAX, COLD_SECONDS, MAX_NAME, PASS, POWERS,
+  COLD_MAX, COLD_SECONDS, MAX_NAME, MAX_PADDLES, NOBODY, PASS, POWERS,
   type AdminPlayer, type AdminView, type GameState, type Player, type PlayerView, type Power, type Question, type Quiz, type Round,
   type Stage, type TimerView,
 } from '../shared/types';
@@ -391,11 +391,17 @@ export class Engine {
     if (sitsOut(t, q)) throw new GameError("This one's about you. Sit it out.");
     const p = Number(part), o = Number(option);
     const pass = o === PASS && !!this.round.penalty && !isUsing(t, 'cold', q.id);
-    if (!Number.isInteger(p) || !Number.isInteger(o) || !q.parts[p] || (!pass && q.parts[p].options[o] === undefined)) throw new GameError('Unknown answer.');
+    if (o === NOBODY && this.paddlesLeft(t, q.id) <= 0) throw new GameError(`You've used your ${MAX_PADDLES} Nobody knows paddles.`);
+    if (!Number.isInteger(p) || !Number.isInteger(o) || !q.parts[p] || (!pass && o !== NOBODY && q.parts[p].options[o] === undefined)) throw new GameError('Unknown answer.');
     const picks = this.picksFor(q, playerId);
     if (picks[p]?.option === o) return; // Tapping the same answer again keeps the original time.
     picks[p] = { option: o, speed: speedFraction(this.elapsed(), q.seconds) };
     this.changed();
+  }
+  /** Paddles not yet played, not counting one played on the question given. */
+  private paddlesLeft(t: Player, exceptQuestion?: string) {
+    const used = Object.entries(this.state.answers).filter(([qid, a]) => qid !== exceptQuestion && a[t.id]?.some((x) => x?.option === NOBODY)).length;
+    return Math.max(0, MAX_PADDLES - used);
   }
   private picksFor(q: Question, playerId: string) {
     const all = (this.state.answers[q.id] ??= {});
@@ -406,7 +412,7 @@ export class Engine {
     this.player(playerId);
     if (!this.inQuestion || this.state.stage === 'preview') throw new GameError('Open the question first.');
     const q = this.question;
-    if (!q.parts[part] || (option !== null && q.parts[part].options[option] === undefined)) throw new GameError('Unknown answer.');
+    if (!q.parts[part] || (option !== null && option !== NOBODY && q.parts[part].options[option] === undefined)) throw new GameError('Unknown answer.');
     const picks = this.picksFor(q, playerId);
     picks[part] = option === null ? null : { option, speed: picks[part]?.speed ?? 0 };
     if (this.state.scored.includes(q.id)) this.awardPowers();
@@ -426,11 +432,11 @@ export class Engine {
       : q.parts?.length !== (current.kind === 'smash' ? 2 : 1) ? 'Wrong number of answers.'
       : q.parts.some((p) => p.options.length < 2 || p.options.some((o) => !o.trim())) ? 'Fill in every option.'
       : q.parts.some((p) => new Set(p.options.map((o) => o.trim().toLowerCase())).size !== p.options.length) ? 'Two options are the same.'
-      : q.parts.some((p) => !p.options[p.correct]) ? 'Choose the correct answer.'
+      : q.parts.some((p) => p.correct !== NOBODY && !p.options[p.correct]) ? 'Choose the correct answer.'
       : q.image && !media.test(q.image) ? 'Bad picture name.'
       : q.about && !this.quiz.people.includes(q.about) ? 'That person is not in the quiz.' : null;
     if (problem) throw new GameError(problem);
-    this.quiz.rounds[roundIndex].questions[questionIndex] = { ...q, id: current.id, kind: current.kind, about: q.about || undefined };
+    this.quiz.rounds[roundIndex].questions[questionIndex] = { ...q, id: current.id, kind: current.kind, about: q.about || undefined, explain: q.explain?.trim() || undefined };
     this.changed();
   }
   reset() {
@@ -453,8 +459,9 @@ export class Engine {
     const revealed = s.stage === 'reveal';
     const found = s.stage === 'open' || revealed ? hitOn(s, q.id, player.id) : null;
     const sitOut = this.inQuestion && sitsOut(player, q);
-    // Someone who can't answer isn't sent the question until the reveal.
-    const showQ = (s.stage === 'open' && !found && !sitOut) || revealed;
+    // Someone covered in poo isn't sent the question until the reveal. Someone sitting out watches it.
+    const showQ = (s.stage === 'open' && !found) || revealed;
+    const others = s.players.filter((t) => !sitsOut(t, q) && !hitOn(s, q.id, t.id));
     const picks = s.answers[q.id]?.[player.id];
     const inRound = s.stage !== 'lobby' && s.stage !== 'final';
     const usable = this.usable(player);
@@ -469,6 +476,11 @@ export class Engine {
       waitingFor: s.players.filter((t) => s.waitingFor.includes(t.id)).map((t) => t.name),
       immune: this.inQuestion && isUsing(player, 'cold', q.id),
       sitOut,
+      crowd: sitOut && (s.stage === 'open' || revealed) ? {
+        answered: others.filter((t) => s.answers[q.id]?.[t.id]?.every((x) => x !== null)).length, playing: others.length,
+        right: revealed ? others.filter((t) => playerResult(s, round, q, t).right.every(Boolean)).length : null,
+      } : null,
+      paddles: this.paddlesLeft(player),
       me: board.find((r) => r.id === player.id)!,
       round: inRound ? {
         number: s.roundIndex + 1, total: this.quiz.rounds.length, title: round.title, emoji: round.emoji, blurb: round.blurb,
@@ -477,7 +489,7 @@ export class Engine {
       question: this.inQuestion ? {
         id: q.id, number: s.questionIndex + 1, total: round.questions.length, kind: q.kind, isMusic: !!q.music,
         cold: s.coldQuestions.includes(q.id),
-        text: showQ ? q.text : '', image: showQ ? q.image : undefined,
+        text: showQ ? q.text : '', image: showQ ? q.image : undefined, explain: revealed ? q.explain : undefined,
         parts: showQ ? q.parts.map((p) => ({ label: p.label, options: p.options, ...(revealed ? { correct: p.correct } : {}) })) : [],
       } : null,
       preload: s.stage === 'preview' && !sitOut ? q.image : undefined,

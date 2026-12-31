@@ -71,13 +71,3 @@ export function Hit({ by }: { by: string }) {
   );
 }
 
-/** Replaces the question for the player it's about. */
-export function SitOut() {
-  return (
-    <main className="screen centre">
-      <div className="emoji" aria-hidden="true">🙈</div>
-      <h1>This one's about you</h1>
-      <p className="lead">Sit tight while everyone else answers. You'll see how well they know you.</p>
-    </main>
-  );
-}

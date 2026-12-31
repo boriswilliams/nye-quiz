@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { AdminView, FaceAdjust, Question } from '../../shared/types';
+import { NOBODY, type AdminView, type FaceAdjust, type Question } from '../../shared/types';
 import { useRun } from './api';
 import { loadImage, shrinkPhoto } from './photo';
 import { SMASH_SIZE, drawSmash } from './smash';
@@ -53,6 +53,7 @@ function Form({ question, at, people }: { question: Question; at: [number, numbe
                 <input aria-label={`Option ${i + 1}`} value={o} onChange={(e) => setPart(pi, { options: p.options.map((x, xi) => (xi === i ? e.target.value : x)) })} />
               </div>
             ))}
+            <label className="line"><input type="radio" name={`c${pi}`} checked={p.correct === NOBODY} onChange={() => setPart(pi, { correct: NOBODY })} /> None of these: only the Nobody knows paddle scores</label>
           </fieldset>
         ))}
       </div>
@@ -68,6 +69,7 @@ function Form({ question, at, people }: { question: Question; at: [number, numbe
         <label>Song<input value={q.music.title} onChange={(e) => change({ music: { ...q.music!, title: e.target.value } })} /></label>
         <label>Artist<input value={q.music.artist} onChange={(e) => change({ music: { ...q.music!, artist: e.target.value } })} /></label>
       </div>}
+      <label>Shown with the answer (optional)<input value={q.explain ?? ''} onChange={(e) => change({ explain: e.target.value || undefined })} /></label>
       <label>Note for you, never shown on phones<input value={q.hostNote ?? ''} onChange={(e) => change({ hostNote: e.target.value || undefined })} /></label>
       <div className="picture">
         {q.image && <img src={`/media/images/${q.image}`} alt="Current picture" />}

@@ -120,3 +120,9 @@ fieldset { border: 1.5px solid #d9c795; border-radius: 12px; padding: 10px; marg
 .host-qr { position: fixed; z-index: 6; right: 1.5vw; bottom: 1.5vw; width: 190px; background: var(--cream); color: var(--ink); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; line-height: 1.35; text-align: center; }
 .big-mute { position: fixed; left: 1.5vw; bottom: 1.5vw; z-index: 6; }
 @media (prefers-reduced-motion: reduce) { .big-bar i { transition: none; } }
+.big-about { font-size: 1.5em; font-weight: 700; background: var(--brass); color: var(--ink); border-radius: .6em; padding: .4em 1em; }
+.big-about b { font-family: var(--display); font-weight: 400; }
+.big-about.small { font-size: 1em; align-self: flex-start; }
+.big li.paddle b { background: var(--brass); font-family: var(--body); }
+.big-explain { font-size: 1.5em; font-weight: 800; background: var(--cream); color: var(--ink); border-radius: .6em; padding: .5em 1em; align-self: center; }
+.form label.line { flex-direction: row; align-items: center; font-weight: 600; }

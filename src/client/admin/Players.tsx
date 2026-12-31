@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MAX_NAME, PASS, POWERS, type AdminPlayer, type AdminView, type Power } from '../../shared/types';
+import { MAX_NAME, NOBODY, PASS, POWERS, type AdminPlayer, type AdminView, type Power } from '../../shared/types';
 import { Avatar } from '../shared/Avatar';
 import { useRun } from './api';
 import { Qr } from './Qr';
@@ -69,7 +69,7 @@ function Manage({ player, view, base, canSet, onDone }: { player: AdminPlayer; v
       {canSet && !player.sitOut && q.parts.map((p, i) => (
         <label className="line" key={i}>{p.label || 'Answer'}
           <select value={player.picks[i] ?? ''} onChange={(e) => void run({ type: 'setPick', playerId: player.id, part: i, option: e.target.value === '' ? null : Number(e.target.value) })}>
-            <option value="">No answer</option>{player.picks[i] === PASS && <option value={PASS}>Passed</option>}{p.options.map((o, oi) => <option key={oi} value={oi}>{o}</option>)}
+            <option value="">No answer</option>{player.picks[i] === PASS && <option value={PASS}>Passed</option>}{p.options.map((o, oi) => <option key={oi} value={oi}>{o}</option>)}<option value={NOBODY}>Nobody knows paddle</option>
           </select>
         </label>
       ))}
