@@ -1,6 +1,7 @@
 // Opens the police cold open on this computer after a countdown, full screen and with sound allowed.
 // Run with: npm run intro            (waits 5 minutes)
 //           npm run intro -- 0.5     (waits 30 seconds; any number of minutes)
+// Press P during the countdown to send the police in straight away.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -30,13 +31,31 @@ function findBrowser() {
 const until = Date.now() + minutes * 60_000;
 const show = () => {
   const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
-  process.stdout.write(`\r  The police arrive in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}  (Ctrl+C to call it off) `);
+  process.stdout.write(`\r  The police arrive in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}  (P to send them now, Ctrl+C to call it off) `);
 };
 show();
 const timer = setInterval(show, 1000);
 
-setTimeout(async () => {
+let launched = false;
+const wait = setTimeout(launch, minutes * 60_000);
+
+// Single key presses, so P works without Enter. Raw mode swallows Ctrl+C, so handle that too.
+if (process.stdin.isTTY) {
+  process.stdin.setRawMode(true);
+  process.stdin.resume();
+  process.stdin.on('data', (key) => {
+    const k = key.toString();
+    if (k === '\u0003') { console.log('\n\n  Called off.'); process.exit(0); }
+    if (k.toLowerCase() === 'p') launch();
+  });
+}
+
+async function launch() {
+  if (launched) return;
+  launched = true;
+  clearTimeout(wait);
   clearInterval(timer);
+  if (process.stdin.isTTY) { process.stdin.setRawMode(false); process.stdin.pause(); }
   console.log('\n');
   try { await fetch(url); } catch {
     console.error(`  The quiz isn't running at ${url}. Start it first, then run this again.`);
@@ -56,4 +75,4 @@ setTimeout(async () => {
     '--no-first-run', '--no-default-browser-check', '--new-window', url,
   ], { detached: true, stdio: 'ignore' }).unref();
   console.log('  Knock knock. Press F11 to leave full screen. After the intro it carries on as the big screen.');
-}, minutes * 60_000);
+}

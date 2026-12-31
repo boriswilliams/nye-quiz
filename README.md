@@ -17,7 +17,7 @@ The host screen has four tabs: **Live** runs the quiz, **Players** matches up pl
 
 ### The police intro
 
-With the quiz running, double-click `intro.bat` on Windows, or run `npm run intro` on Linux. After 5 minutes the police come knocking: a full-screen intro on the computer with loud knocks, sirens and a spoken warning, about 25 seconds long. Then it carries on as the big screen, so close the old big screen window. To change the wait, add the minutes, for example `npm run intro -- 2` or `intro.bat 0.5`. Ctrl+C calls it off, any key skips the intro, and F11 leaves full screen.
+With the quiz running, double-click `intro.bat` on Windows, or run `npm run intro` on Linux. After 5 minutes the police come knocking: a full-screen intro on the computer with loud knocks, sirens and a spoken warning, about 25 seconds long. Then it carries on as the big screen, so close the old big screen window. To change the wait, add the minutes, for example `npm run intro -- 2` or `intro.bat 0.5`. Press P during the countdown to skip the wait, Ctrl+C to call it off. Once the intro is playing, any key skips it, and F11 leaves full screen.
 
 It opens Chrome or Edge with a setting that lets the sound play straight away. Without either browser, it opens your normal browser and someone has to click to start it. The spoken voice uses the computer's built-in voices, so it sounds different on each computer and may be silent on Linux.
 
